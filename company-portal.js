@@ -12,14 +12,14 @@ function getApiBaseUrl() {
     typeof window.Capacitor.isNativePlatform === 'function' &&
     window.Capacitor.isNativePlatform()
   );
-  if (isCapacitorNative) return 'http://192.168.1.30:5000/api';
+  if (isCapacitorNative) return 'https://ppd-website.onrender.com/api';
   if (window.location && window.location.protocol && window.location.protocol.startsWith('http')) {
     return `${window.location.origin}/api`;
   }
-  return 'http://localhost:5000/api';
+  return 'https://ppd-website.onrender.com/api';
 }
 
-async function fetchWithTimeout(url, options = {}, timeoutMs = 2500) {
+async function fetchWithTimeout(url, options = {}, timeoutMs = 20000) {
   if (typeof AbortController === 'undefined') {
     return fetch(url, options);
   }
@@ -85,6 +85,7 @@ const State = {
 // INIT
 // ============================================================
 document.addEventListener('DOMContentLoaded', () => {
+  fetch(`${getApiBaseUrl()}/health`).catch(() => {});
   const saved = localStorage.getItem('cp_token');
   const savedName = localStorage.getItem('cp_name');
   const savedEmail = localStorage.getItem('cp_email');
@@ -119,14 +120,14 @@ async function apiPost(endpoint, body, useAuth = true) {
       ? getHeaders()
       : { 'Content-Type': 'application/json' },
     body: JSON.stringify(body)
-  }, 2500);
+  }, 25000);
   const data = await res.json().catch(() => ({}));
   if (!res.ok && !data.error) data.error = `Request failed (${res.status})`;
   return data;
 }
 
 async function apiGet(endpoint) {
-  const res = await fetchWithTimeout(`${getApiBaseUrl()}${endpoint}`, { headers: getHeaders() }, 2500);
+  const res = await fetchWithTimeout(`${getApiBaseUrl()}${endpoint}`, { headers: getHeaders() }, 20000);
   const data = await res.json().catch(() => ({}));
   if (!res.ok && !data.error) data.error = `Request failed (${res.status})`;
   return data;
@@ -137,7 +138,7 @@ async function apiPut(endpoint, body) {
     method: 'PUT',
     headers: getHeaders(),
     body: JSON.stringify(body)
-  }, 2500);
+  }, 20000);
   const data = await res.json().catch(() => ({}));
   if (!res.ok && !data.error) data.error = `Request failed (${res.status})`;
   return data;
@@ -147,7 +148,7 @@ async function apiDelete(endpoint) {
   const res = await fetchWithTimeout(`${getApiBaseUrl()}${endpoint}`, {
     method: 'DELETE',
     headers: getHeaders()
-  }, 2500);
+  }, 20000);
   const data = await res.json().catch(() => ({}));
   if (!res.ok && !data.error) data.error = `Request failed (${res.status})`;
   return data;

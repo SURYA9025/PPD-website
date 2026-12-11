@@ -10,14 +10,14 @@ function getApiBaseUrl() {
     typeof window.Capacitor.isNativePlatform === 'function' &&
     window.Capacitor.isNativePlatform()
   );
-  if (isCapacitorNative) return 'http://192.168.1.30:5000/api';
+  if (isCapacitorNative) return 'https://ppd-website.onrender.com/api';
   if (window.location && window.location.protocol && window.location.protocol.startsWith('http')) {
     return `${window.location.origin}/api`;
   }
-  return 'http://localhost:5000/api';
+  return 'https://ppd-website.onrender.com/api';
 }
 
-async function fetchWithTimeout(url, options = {}, timeoutMs = 2500) {
+async function fetchWithTimeout(url, options = {}, timeoutMs = 15000) {
   if (typeof AbortController === 'undefined') {
     return fetch(url, options);
   }
@@ -1080,7 +1080,7 @@ function setupLoginListeners() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
-        }, 2500);
+        }, 25000);
         const data = await res.json().catch(() => ({}));
 
         if (res.ok && data.token) {
@@ -1165,6 +1165,7 @@ function setupLoginListeners() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  fetch(`${getApiBaseUrl()}/health`).catch(() => {});
   checkAuthAndInit();
 });
 
@@ -2369,7 +2370,7 @@ async function handleApplicationModalSubmission() {
         method: 'POST',
         headers,
         body: JSON.stringify({ jobId: targetJobId, coverLetter: coverLetterText })
-      }, 2500);
+      }, 15000);
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.id) {
         serverAppId = data.id;
