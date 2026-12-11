@@ -12,7 +12,11 @@ function getApiBaseUrl() {
     typeof window.Capacitor.isNativePlatform === 'function' &&
     window.Capacitor.isNativePlatform()
   );
-  return isCapacitorNative ? 'http://192.168.1.30:5000/api' : 'http://localhost:5000/api';
+  if (isCapacitorNative) return 'http://192.168.1.30:5000/api';
+  if (window.location && window.location.protocol && window.location.protocol.startsWith('http')) {
+    return `${window.location.origin}/api`;
+  }
+  return 'http://localhost:5000/api';
 }
 
 async function fetchWithTimeout(url, options = {}, timeoutMs = 2500) {

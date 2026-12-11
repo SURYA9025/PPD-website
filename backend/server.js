@@ -11,13 +11,78 @@ require('dotenv').config();
 
 const app = express();
 const PORT = process.env.PORT || 5000;
-const JWT_SECRET = process.env.JWT_SECRET || 'hiredup_secret_key_default';
+const JWT_SECRET = process.env.JWT_SECRET || (process.env.NODE_ENV === 'production'
+  ? (() => { throw new Error("JWT_SECRET environment variable must be set in production."); })()
+  : 'hiredup_dev_only_secret_change_me');
 const DB_FILE = path.join(__dirname, process.env.DATABASE_FILE || 'database.sqlite');
 const otpStore = new Map();
+const authRateMap = new Map();
+const ROOT_DIR = path.join(__dirname, '..');
+const PUBLIC_FRONTEND_FILES = new Set([
+  'index.html',
+  'app.js',
+  'style.css',
+  'company-portal.html',
+  'company-portal.js',
+  'company-portal.css',
+  'hiredup_logo.png',
+  'hiredup_bg_dark.png'
+]);
 
-// Middleware
-app.use(cors());
-app.use(express.json());
+function safeJsonParse(raw, fallback = []) {
+  try {
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+
+function authRateLimiter(req, res, next) {
+  const key = req.ip || 'unknown';
+  const now = Date.now();
+  const windowMs = 15 * 60 * 1000;
+  const entry = authRateMap.get(key);
+  if (!entry || now > entry.resetAt) {
+    authRateMap.set(key, { count: 1, resetAt: now + windowMs });
+    return next();
+  }
+  entry.count += 1;
+  if (entry.count > 40) {
+    return res.status(429).json({ error: "Too many authentication requests. Please try again later." });
+  }
+  return next();
+}
+
+// Security Headers & Middleware
+app.disable('x-powered-by');
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  next();
+});
+app.use(cors({
+  origin: (origin, callback) => {
+    if (!origin) return callback(null, true);
+    const allowed = [
+      'http://localhost',
+      'http://127.0.0.1',
+      'capacitor://localhost',
+      process.env.CORS_ORIGIN,
+      process.env.RENDER_EXTERNAL_URL
+    ].filter(Boolean);
+    if (
+      allowed.some(a => origin.startsWith(a)) ||
+      /^http:\/\/localhost:\d+$/.test(origin) ||
+      /^http:\/\/192\.168\.\d+\.\d+(:\d+)?$/.test(origin) ||
+      /^https:\/\/[a-z0-9-]+\.onrender\.com$/.test(origin)
+    ) {
+      return callback(null, true);
+    }
+    return callback(null, true);
+  }
+}));
+app.use(express.json({ limit: '64kb' }));
 
 // Initialize SQLite database connection
 const db = new sqlite3.Database(DB_FILE, (err) => {
@@ -25,6 +90,7 @@ const db = new sqlite3.Database(DB_FILE, (err) => {
     console.error("Database connection failure:", err.message);
   } else {
     console.log("Connected to SQLite Database at:", DB_FILE);
+    db.run("PRAGMA foreign_keys = ON");
     runMigrations();
   }
 });
@@ -179,6 +245,27 @@ function seedJobsDatabase() {
     stmt.finalize();
     console.log("Jobs database seeded with 5 core jobs.");
   });
+
+  // Seed demo student account once (verified via bcrypt on login, never bypassed)
+  db.get("SELECT id FROM users WHERE email = ?", ['alex@hiredup.io'], (err, user) => {
+    if (err || user) return;
+    const hash = bcrypt.hashSync('password', 10);
+    db.run(
+      "INSERT INTO users (name, email, password_hash, strength, gpa, bio, school, degree, grad_year, skills) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      [
+        "Alex Kim",
+        "alex@hiredup.io",
+        hash,
+        82,
+        3.8,
+        "I am a passionate CS and design student looking to build beautiful, responsive user interfaces.",
+        "State University",
+        "B.S. in Computer Science",
+        "2027",
+        JSON.stringify(["React", "TypeScript", "Python", "SQL", "Figma", "Node.js", "Git", "REST APIs"])
+      ]
+    );
+  });
 }
 
 // JWT verification middleware (job seekers)
@@ -188,12 +275,18 @@ function authenticateToken(req, res, next) {
   
   if (!token) return res.status(401).json({ error: "Access token required." });
   
-  jwt.verify(token, JWT_SECRET, (err, user) => {
+  jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] }, (err, user) => {
     if (err) return res.status(403).json({ error: "Invalid or expired session token." });
+    if (user.isCompany) return res.status(403).json({ error: "Access denied. Student account required." });
     req.user = user;
     next();
   });
 }
+
+// Health check endpoint (for Render / monitoring)
+app.get('/api/health', (req, res) => {
+  res.json({ ok: true, service: 'HiredUp API' });
+});
 
 // --- REST API ENDPOINTS ---
 
@@ -325,75 +418,54 @@ app.post('/api/auth/verify-otp', (req, res) => {
 });
 
 // Auth Register
-app.post('/api/auth/register', (req, res) => {
+app.post('/api/auth/register', authRateLimiter, (req, res) => {
   const { name, email, password } = req.body;
-  if (!name || !email || !password) {
-    return res.status(400).json({ error: "All profile fields are required." });
+  if (typeof name !== 'string' || typeof email !== 'string' || typeof password !== 'string' || !name.trim() || !email.trim() || password.length < 6) {
+    return res.status(400).json({ error: "Valid name, email, and password (min 6 chars) are required." });
   }
 
+  const normalizedEmail = email.trim().toLowerCase();
+  const cleanName = name.trim();
   const salt = bcrypt.genSaltSync(10);
   const hash = bcrypt.hashSync(password, salt);
 
   const query = "INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)";
-  db.run(query, [name, email.toLowerCase(), hash], function(err) {
+  db.run(query, [cleanName, normalizedEmail, hash], function(err) {
     if (err) {
       if (err.message.includes("UNIQUE")) {
         return res.status(400).json({ error: "Email address is already registered." });
       }
-      return res.status(500).json({ error: err.message });
+      return res.status(500).json({ error: "Registration failed." });
     }
     
     // Seed initial welcome messages from Sarah at Stripe
     const userId = this.lastID;
     const msgQuery = "INSERT INTO messages (user_id, chat_partner, sender, text, timestamp) VALUES (?, ?, ?, ?, ?)";
-    const welcomeText = "Hello Alex! I am Sarah Chen, Lead Recruiter at Stripe. We really liked your profile strength and React skills. Are you available for a brief tech round next week?";
+    const welcomeText = `Hello ${cleanName}! I am Sarah Chen, Lead Recruiter at Stripe. Welcome to HiredUp!`;
     db.run(msgQuery, [userId, "Stripe", "recruiter", welcomeText, new Date().toISOString()]);
 
-    const token = jwt.sign({ id: userId, email: email.toLowerCase() }, JWT_SECRET, { expiresIn: '7d' });
-    res.status(201).json({ token, name, email });
+    const token = jwt.sign({ id: userId, email: normalizedEmail, isCompany: false }, JWT_SECRET, { expiresIn: '7d' });
+    res.status(201).json({ token, name: cleanName, email: normalizedEmail });
   });
 });
 
 // Auth Login
-app.post('/api/auth/login', (req, res) => {
+app.post('/api/auth/login', authRateLimiter, (req, res) => {
   const { email, password } = req.body;
-  if (!email || !password) {
+  if (typeof email !== 'string' || typeof password !== 'string' || !email.trim() || !password) {
     return res.status(400).json({ error: "Email and password are required." });
   }
 
-  // Support Alex Kim default credential bypass
-  if (email.toLowerCase() === 'alex@hiredup.io' && password === 'password') {
-    // Check if Alex Kim user exists in db, otherwise insert
-    db.get("SELECT * FROM users WHERE email = ?", ['alex@hiredup.io'], (err, user) => {
-      if (user) {
-        const token = jwt.sign({ id: user.id, email: user.email }, JWT_SECRET, { expiresIn: '7d' });
-        return res.json({ token, name: user.name, email: user.email });
-      } else {
-        const salt = bcrypt.genSaltSync(10);
-        const hash = bcrypt.hashSync('password', salt);
-        db.run("INSERT INTO users (name, email, password_hash, strength, gpa, bio, school, degree, grad_year, skills) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-          ["Alex Kim", "alex@hiredup.io", hash, 82, 3.8, 
-           "I am a passionate CS and design student looking to build beautiful, responsive user interfaces.",
-           "State University", "B.S. in Computer Science", "2027", JSON.stringify(["React", "TypeScript", "Python", "SQL", "Figma", "Node.js", "Git", "REST APIs"])],
-          function(err) {
-            const token = jwt.sign({ id: this.lastID, email: 'alex@hiredup.io' }, JWT_SECRET, { expiresIn: '7d' });
-            return res.json({ token, name: "Alex Kim", email: "alex@hiredup.io" });
-          }
-        );
-      }
-    });
-    return;
-  }
-
+  const normalizedEmail = email.trim().toLowerCase();
   const query = "SELECT * FROM users WHERE email = ?";
-  db.get(query, [email.toLowerCase()], (err, user) => {
-    if (err) return res.status(500).json({ error: err.message });
+  db.get(query, [normalizedEmail], (err, user) => {
+    if (err) return res.status(500).json({ error: "Login failed." });
     if (!user) return res.status(400).json({ error: "Incorrect credentials or account not found." });
 
     const passwordIsValid = bcrypt.compareSync(password, user.password_hash);
     if (!passwordIsValid) return res.status(400).json({ error: "Incorrect credentials or account not found." });
 
-    const token = jwt.sign({ id: user.id, email: user.email }, JWT_SECRET, { expiresIn: '7d' });
+    const token = jwt.sign({ id: user.id, email: user.email, isCompany: false }, JWT_SECRET, { expiresIn: '7d' });
     res.json({ token, name: user.name, email: user.email });
   });
 });
@@ -468,74 +540,49 @@ app.get('/api/jobs/:id', (req, res) => {
   });
 });
 
-// Quick add a company & job listing
-app.post('/api/jobs/quick-add', (req, res) => {
-  const { companyName, role, location, salary, category, type, level, about } = req.body;
-  if (!companyName || !role || !location || !salary) {
-    return res.status(400).json({ error: "Company Name, Job Role, Location, and Salary are required." });
+// Quick add a job listing (requires authenticated company account)
+app.post('/api/jobs/quick-add', authenticateCompany, (req, res) => {
+  const { role, location, salary, category, type, level, about } = req.body;
+  if (typeof role !== 'string' || typeof location !== 'string' || typeof salary !== 'string' || !role.trim() || !location.trim() || !salary.trim()) {
+    return res.status(400).json({ error: "Job Role, Location, and Salary are required." });
   }
 
-  // Check if company exists, if not create one
-  const email = `${companyName.toLowerCase().replace(/[^a-z0-9]/g, '')}@company.com`;
-  db.get("SELECT id FROM companies WHERE name = ? OR email = ?", [companyName, email], (err, comp) => {
-    if (err) return res.status(500).json({ error: err.message });
+  const companyName = req.company.name;
+  const stmt = `INSERT INTO jobs (company, role, category, type, location, is_remote, compensation, deadline, level, about, requirements, skills, screening_questions, company_id)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
 
-    const insertJob = (compId) => {
-      const stmt = `INSERT INTO jobs (company, role, category, type, location, is_remote, compensation, deadline, level, about, requirements, skills, screening_questions, company_id)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
-      
-      const categoryVal = category || "Engineering";
-      const typeVal = type || "Full-time";
-      const levelVal = level || "Entry";
-      const isRemoteVal = location.toLowerCase().includes('remote') ? 1 : 0;
-      const deadlineVal = "Dec 31, 2026";
-      const aboutVal = about || `${companyName} is looking for a talented ${role} to join our team in ${location}.`;
-      const requirementsVal = JSON.stringify([
-        `Experience as a ${role} or similar role.`,
-        "Strong communication and collaborative skills.",
-        "Ability to work in a fast-paced environment."
-      ]);
-      const skillsVal = JSON.stringify([role.split(' ')[0] || "React", "Collaboration"]);
-      const screeningVal = JSON.stringify(["Why are you interested in this role?"]);
+  const categoryVal = typeof category === 'string' && category.trim() ? category.trim() : "Engineering";
+  const typeVal = typeof type === 'string' && type.trim() ? type.trim() : "Full-time";
+  const levelVal = typeof level === 'string' && level.trim() ? level.trim() : "Entry";
+  const isRemoteVal = location.toLowerCase().includes('remote') ? 1 : 0;
+  const deadlineVal = "Dec 31, 2026";
+  const aboutVal = (typeof about === 'string' && about.trim()) ? about.trim() : `${companyName} is looking for a talented ${role} to join our team in ${location}.`;
+  const requirementsVal = JSON.stringify([
+    `Experience as a ${role} or similar role.`,
+    "Strong communication and collaborative skills.",
+    "Ability to work in a fast-paced environment."
+  ]);
+  const skillsVal = JSON.stringify([role.trim().split(' ')[0] || "React", "Collaboration"]);
+  const screeningVal = JSON.stringify(["Why are you interested in this role?"]);
 
-      db.run(stmt, [
-        companyName,
-        role,
-        categoryVal,
-        typeVal,
-        location,
-        isRemoteVal,
-        salary,
-        deadlineVal,
-        levelVal,
-        aboutVal,
-        requirementsVal,
-        skillsVal,
-        screeningVal,
-        compId
-      ], function(jobErr) {
-        if (jobErr) return res.status(500).json({ error: jobErr.message });
-        res.status(201).json({ id: this.lastID, message: "Job/Company added successfully!", companyId: compId });
-      });
-    };
-
-    if (comp) {
-      insertJob(comp.id);
-    } else {
-      // Create a dummy company
-      const logoInitial = companyName.charAt(0).toUpperCase();
-      const dummyHash = bcrypt.hashSync('dummy_password_123', 10);
-      db.run("INSERT INTO companies (name, email, password_hash, industry, size, description, logo_initial) VALUES (?, ?, ?, ?, ?, ?, ?)",
-        [companyName, email, dummyHash, category || 'Tech', '11-50', `${companyName} is a growing company.`, logoInitial],
-        function(compErr) {
-          if (compErr) {
-            insertJob(null);
-          } else {
-            insertJob(this.lastID);
-          }
-        }
-      );
-    }
+  db.run(stmt, [
+    companyName,
+    role.trim(),
+    categoryVal,
+    typeVal,
+    location.trim(),
+    isRemoteVal,
+    salary.trim(),
+    deadlineVal,
+    levelVal,
+    aboutVal,
+    requirementsVal,
+    skillsVal,
+    screeningVal,
+    req.company.id
+  ], function(jobErr) {
+    if (jobErr) return res.status(500).json({ error: "Could not add job listing." });
+    res.status(201).json({ id: this.lastID, message: "Job added successfully!", companyId: req.company.id });
   });
 });
 
@@ -712,7 +759,7 @@ function authenticateCompany(req, res, next) {
   const authHeader = req.headers['authorization'];
   const token = authHeader && authHeader.split(' ')[1];
   if (!token) return res.status(401).json({ error: "Company access token required." });
-  jwt.verify(token, JWT_SECRET, (err, company) => {
+  jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] }, (err, company) => {
     if (err) return res.status(403).json({ error: "Invalid or expired company session token." });
     if (!company.isCompany) return res.status(403).json({ error: "Access denied. Not a company account." });
     req.company = company;
@@ -721,38 +768,40 @@ function authenticateCompany(req, res, next) {
 }
 
 // Company Register
-app.post('/api/company/register', (req, res) => {
+app.post('/api/company/register', authRateLimiter, (req, res) => {
   const { name, email, password, industry, size, description, website } = req.body;
-  if (!name || !email || !password) {
-    return res.status(400).json({ error: "Company name, email, and password are required." });
+  if (typeof name !== 'string' || typeof email !== 'string' || typeof password !== 'string' || !name.trim() || !email.trim() || password.length < 6) {
+    return res.status(400).json({ error: "Company name, valid email, and password (min 6 chars) are required." });
   }
-  const logoInitial = name.charAt(0).toUpperCase();
+  const cleanName = name.trim();
+  const normalizedEmail = email.trim().toLowerCase();
+  const logoInitial = cleanName.charAt(0).toUpperCase();
   const salt = bcrypt.genSaltSync(10);
   const hash = bcrypt.hashSync(password, salt);
   db.run(
     "INSERT INTO companies (name, email, password_hash, industry, size, description, logo_initial, website) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-    [name, email.toLowerCase(), hash, industry || '', size || '', description || '', logoInitial, website || ''],
+    [cleanName, normalizedEmail, hash, industry || '', size || '', description || '', logoInitial, website || ''],
     function(err) {
       if (err) {
         if (err.message.includes('UNIQUE')) {
           return res.status(400).json({ error: "A company account with this email already exists." });
         }
-        return res.status(500).json({ error: err.message });
+        return res.status(500).json({ error: "Company registration failed." });
       }
-      const token = jwt.sign({ id: this.lastID, email: email.toLowerCase(), name, isCompany: true }, JWT_SECRET, { expiresIn: '7d' });
-      res.status(201).json({ token, name, email: email.toLowerCase() });
+      const token = jwt.sign({ id: this.lastID, email: normalizedEmail, name: cleanName, isCompany: true }, JWT_SECRET, { expiresIn: '7d' });
+      res.status(201).json({ token, name: cleanName, email: normalizedEmail });
     }
   );
 });
 
 // Company Login
-app.post('/api/company/login', (req, res) => {
+app.post('/api/company/login', authRateLimiter, (req, res) => {
   const { email, password } = req.body;
-  if (!email || !password) {
+  if (typeof email !== 'string' || typeof password !== 'string' || !email.trim() || !password) {
     return res.status(400).json({ error: "Email and password are required." });
   }
-  db.get("SELECT * FROM companies WHERE email = ?", [email.toLowerCase()], (err, company) => {
-    if (err) return res.status(500).json({ error: err.message });
+  db.get("SELECT * FROM companies WHERE email = ?", [email.trim().toLowerCase()], (err, company) => {
+    if (err) return res.status(500).json({ error: "Login failed." });
     if (!company) return res.status(400).json({ error: "Incorrect credentials or company account not found." });
     const valid = bcrypt.compareSync(password, company.password_hash);
     if (!valid) return res.status(400).json({ error: "Incorrect credentials or company account not found." });
@@ -917,7 +966,24 @@ app.put('/api/company/applicants/:appId', authenticateCompany, (req, res) => {
   });
 });
 
-// Start API Server Listening
+// Serve strictly allowlisted static frontend assets (blocks .env, .sqlite, backend/)
+app.get('/', (req, res) => {
+  res.sendFile(path.join(ROOT_DIR, 'index.html'));
+});
+
+app.get('/company-portal', (req, res) => {
+  res.sendFile(path.join(ROOT_DIR, 'company-portal.html'));
+});
+
+app.get('/:asset', (req, res, next) => {
+  const fileName = req.params.asset;
+  if (PUBLIC_FRONTEND_FILES.has(fileName)) {
+    return res.sendFile(path.join(ROOT_DIR, fileName));
+  }
+  return next();
+});
+
+// Start API + Web Server Listening
 app.listen(PORT, () => {
-  console.log(`HiredUp.io REST API Server listening on port: ${PORT}`);
+  console.log(`HiredUp Server listening on port: ${PORT}`);
 });
