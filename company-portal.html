@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>HiredUp — Company Portal</title>
+  <link rel="icon" type="image/png" href="hiredup_logo.png">
+  <meta name="description" content="Post jobs, manage listings, and track applicants on HiredUp's employer portal.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="company-portal.css">
+</head>
+<body>
+
+  <!-- ============================================================
+       LOGIN / REGISTER SCREEN
+  ============================================================ -->
+  <div id="cp-login-container" class="login-container">
+    <div class="login-bg-glow">
+      <div class="glow-orb orb-1"></div>
+      <div class="glow-orb orb-2"></div>
+      <div class="glow-orb orb-3"></div>
+    </div>
+
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="brand-logo">
+          <img src="hiredup_logo.png" alt="HiredUp" style="width:28px;height:28px;border-radius:7px;display:block;">
+        </div>
+        <span class="brand-name">HiredUp</span>
+        <span class="brand-sub">For Companies</span>
+      </div>
+
+      <div class="login-header">
+        <h2 id="cp-login-title">Welcome back</h2>
+        <p id="cp-login-subtitle">Sign in to your employer dashboard</p>
+      </div>
+
+      <div class="alert alert-error" id="cp-login-alert" style="display:none;">
+        <span id="cp-login-alert-text">Incorrect credentials.</span>
+      </div>
+      <div class="alert alert-success" id="cp-login-success" style="display:none;">
+        <span id="cp-login-success-text">Account created! Signing you in...</span>
+      </div>
+
+      <form id="cp-login-form" class="login-form">
+
+        <!-- Register-only fields -->
+        <div id="cp-reg-fields" style="display:none;">
+          <div class="input-group" style="margin-bottom:14px;">
+            <label for="cp-reg-name">Company Name</label>
+            <div class="input-wrapper">
+              <svg class="input-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 21h18M5 21V5a2 2 0 012-2h10a2 2 0 012 2v16M9 7h2M9 11h2M9 15h2M13 7h2M13 11h2M13 15h2"/></svg>
+              <input type="text" id="cp-reg-name" placeholder="Acme Corp">
+            </div>
+          </div>
+          <div class="input-row" style="margin-bottom:14px;">
+            <div class="input-group">
+              <label for="cp-reg-industry">Industry</label>
+              <div class="input-wrapper">
+                <svg class="input-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg>
+                <input type="text" id="cp-reg-industry" placeholder="e.g. Technology">
+              </div>
+            </div>
+            <div class="input-group">
+              <label for="cp-reg-size">Company Size</label>
+              <div class="input-wrapper">
+                <svg class="input-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+                <select id="cp-reg-size" style="padding-left:36px;">
+                  <option value="">Select size</option>
+                  <option>1–10 employees</option>
+                  <option>11–50 employees</option>
+                  <option>51–200 employees</option>
+                  <option>201–1000 employees</option>
+                  <option>1000+ employees</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Shared fields -->
+        <div class="input-group">
+          <label for="cp-email">Work Email</label>
+          <div class="input-wrapper">
+            <svg class="input-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="M22 6l-10 7L2 6"/></svg>
+            <input type="email" id="cp-email" placeholder="hiring@company.com" required>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label for="cp-password">Password</label>
+          <div class="input-wrapper">
+            <svg class="input-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+            <input type="password" id="cp-password" placeholder="••••••••" required>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block btn-lg" id="cp-submit-btn" style="margin-top:6px;">
+          Sign In
+        </button>
+      </form>
+
+      <div class="login-footer">
+        <span id="cp-toggle-text">Don't have an account?</span>
+        <button type="button" class="auth-toggle-link" id="cp-toggle-btn">Sign up for free</button>
+      </div>
+
+      <a href="index.html" class="seeker-link">← Looking for a job? Go to Job Seeker Portal</a>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MAIN APP LAYOUT
+  ============================================================ -->
+  <div class="app-layout" id="cp-app-layout" style="display:none;">
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar-nav">
+      <div class="sidebar-brand">
+        <div class="brand-logo">
+          <img src="hiredup_logo.png" alt="HiredUp" style="width:28px;height:28px;border-radius:7px;display:block;">
+        </div>
+        <span class="brand-name">HiredUp</span>
+        <span class="sidebar-badge">Employer</span>
+      </div>
+
+      <nav class="sidebar-menu">
+        <button class="nav-link active" data-cp-tab="dashboard" aria-label="Dashboard">
+          <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-link" data-cp-tab="post-job" aria-label="Post a Job">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+          <span>Post a Job</span>
+        </button>
+        <button class="nav-link" data-cp-tab="my-jobs" aria-label="My Listings">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          <span>My Listings</span>
+        </button>
+        <button class="nav-link" data-cp-tab="applicants" aria-label="Applicants" id="cp-nav-applicants" style="display:none;">
+          <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+          <span>Applicants</span>
+          <span id="cp-applicants-nav-badge" style="margin-left:auto; background:var(--accent); color:#000; font-size:0.7rem; font-weight:700; padding:1px 7px; border-radius:99px; display:none;"></span>
+        </button>
+        <button class="nav-link logout-btn" id="cp-logout-btn" aria-label="Log Out">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+          <span>Log Out</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-company-footer" id="cp-sidebar-footer">
+        <div class="footer-avatar" id="cp-sidebar-avatar">A</div>
+        <div class="footer-company-info">
+          <span class="company-name" id="cp-sidebar-company-name">Company</span>
+          <span class="company-type">Employer Account</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content-viewport">
+
+      <!-- ==================== PAGE: DASHBOARD ==================== -->
+      <div id="cp-page-dashboard" class="app-page active">
+        <header class="simple-header">
+          <h1 class="page-title">Employer Dashboard</h1>
+          <p class="header-desc" id="cp-dashboard-welcome">Welcome back — here's your hiring overview</p>
+        </header>
+        <div class="page-scrollable">
+
+          <!-- Stats Grid -->
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon">📋</div>
+              <span class="stat-value" id="cp-stat-jobs">0</span>
+              <span class="stat-label">Active Listings</span>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">👥</div>
+              <span class="stat-value" id="cp-stat-applicants">0</span>
+              <span class="stat-label">Total Applicants</span>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">📅</div>
+              <span class="stat-value" id="cp-stat-interviews">0</span>
+              <span class="stat-label">In Interview Stage</span>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">🎉</div>
+              <span class="stat-value" id="cp-stat-offers">0</span>
+              <span class="stat-label">Offers Extended</span>
+            </div>
+          </div>
+
+          <!-- Recent Listings -->
+          <div class="section-card">
+            <div class="section-card-header">
+              <div>
+                <div class="section-card-title">Your Recent Job Listings</div>
+                <div class="section-card-sub">Your most recently posted openings</div>
+              </div>
+              <button class="btn btn-primary btn-sm" id="cp-dash-post-btn">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Post New Job
+              </button>
+            </div>
+            <div id="cp-dash-jobs-list">
+              <!-- rendered dynamically -->
+              <div class="empty-state" id="cp-dash-empty">
+                <div class="empty-icon">📭</div>
+                <h3>No listings yet</h3>
+                <p>Post your first job to start receiving applications from top candidates</p>
+                <button class="btn btn-primary" id="cp-dash-empty-post-btn">Post Your First Job →</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ==================== PAGE: POST A JOB ==================== -->
+      <div id="cp-page-post-job" class="app-page">
+        <header class="simple-header">
+          <h1 class="page-title" id="cp-post-job-title">Post a New Job</h1>
+          <p class="header-desc">Fill out the form below to publish your listing to all job seekers</p>
+        </header>
+        <div class="page-scrollable">
+          <form id="cp-post-job-form">
+            <input type="hidden" id="cp-edit-job-id" value="">
+
+            <div class="section-card">
+              <div class="section-card-header">
+                <div class="section-card-title">📌 Role Details</div>
+              </div>
+              <div class="post-job-grid">
+
+                <div class="form-group">
+                  <label for="pj-role">Job Title / Role *</label>
+                  <input type="text" id="pj-role" class="form-control" placeholder="e.g. Software Engineering Intern" required>
+                </div>
+
+                <div class="form-group">
+                  <label for="pj-category">Category *</label>
+                  <select id="pj-category" class="form-control" required>
+                    <option value="">Select a category</option>
+                    <option>Engineering</option>
+                    <option>Design</option>
+                    <option>Data</option>
+                    <option>Marketing</option>
+                    <option>Finance</option>
+                    <option>Operations</option>
+                    <option>Sales</option>
+                    <option>HR</option>
+                    <option>Other</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="pj-type">Opportunity Type *</label>
+                  <select id="pj-type" class="form-control" required>
+                    <option value="">Select type</option>
+                    <option>Internship</option>
+                    <option>Full-time</option>
+                    <option>Part-time</option>
+                    <option>Co-op</option>
+                    <option>Contract</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="pj-level">Experience Level *</label>
+                  <select id="pj-level" class="form-control" required>
+                    <option value="">Select level</option>
+                    <option value="Entry">Entry Level</option>
+                    <option value="Intermediate">Mid / Intermediate</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="pj-location">Location *</label>
+                  <input type="text" id="pj-location" class="form-control" placeholder="e.g. Bengaluru, Karnataka" required>
+                </div>
+
+                <div class="form-group">
+                  <label for="pj-compensation">Compensation *</label>
+                  <input type="text" id="pj-compensation" class="form-control" placeholder="e.g. ₹85,000/mo or ₹450/hr" required>
+                </div>
+
+                <div class="form-group">
+                  <label for="pj-deadline">Application Deadline *</label>
+                  <input type="text" id="pj-deadline" class="form-control" placeholder="e.g. Aug 15, 2026" required>
+                </div>
+
+                <div class="form-group" style="align-self: flex-end;">
+                  <label>Work Mode</label>
+                  <div class="toggle-row">
+                    <label for="pj-remote">Remote / Hybrid allowed?</label>
+                    <label class="toggle-switch">
+                      <input type="checkbox" id="pj-remote">
+                      <span class="toggle-slider"></span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="form-group full-width">
+                  <label for="pj-about">About This Role *</label>
+                  <textarea id="pj-about" class="form-control" rows="4" placeholder="Describe the role, team, mission, and what the candidate will work on..." required></textarea>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Requirements -->
+            <div class="section-card" style="margin-top: 16px;">
+              <div class="section-card-header">
+                <div class="section-card-title">📝 Requirements</div>
+              </div>
+              <div class="dynamic-list" id="pj-requirements-list">
+                <div class="dynamic-item">
+                  <input type="text" placeholder="e.g. Currently pursuing a degree in Computer Science or related field">
+                  <button type="button" class="remove-item-btn" onclick="removeDynamicItem(this)">×</button>
+                </div>
+              </div>
+              <button type="button" class="add-item-btn" style="margin-top:10px;" onclick="addDynamicItem('pj-requirements-list', 'Add a requirement...')">
+                + Add Requirement
+              </button>
+            </div>
+
+            <!-- Skills -->
+            <div class="section-card" style="margin-top: 16px;">
+              <div class="section-card-header">
+                <div class="section-card-title">🏷️ Required Skills</div>
+                <span class="section-card-sub">Press Enter or comma to add a skill tag</span>
+              </div>
+              <div class="skills-input-area" id="pj-skills-area" onclick="document.getElementById('pj-skills-input').focus()">
+                <input type="text" id="pj-skills-input" placeholder="Type a skill and press Enter...">
+              </div>
+              <input type="hidden" id="pj-skills-data" value="[]">
+            </div>
+
+            <!-- Screening Questions -->
+            <div class="section-card" style="margin-top: 16px;">
+              <div class="section-card-header">
+                <div class="section-card-title">❓ Screening Questions</div>
+                <span class="section-card-sub">Applicants will answer these when they apply</span>
+              </div>
+              <div class="dynamic-list" id="pj-questions-list">
+                <div class="dynamic-item">
+                  <input type="text" placeholder="e.g. What is your current GPA?">
+                  <button type="button" class="remove-item-btn" onclick="removeDynamicItem(this)">×</button>
+                </div>
+              </div>
+              <button type="button" class="add-item-btn" style="margin-top:10px;" onclick="addDynamicItem('pj-questions-list', 'Enter a screening question...')">
+                + Add Question
+              </button>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" class="btn btn-secondary" id="cp-cancel-edit-btn" style="display:none;" onclick="cancelEdit()">Cancel Edit</button>
+              <button type="submit" class="btn btn-primary btn-lg" id="cp-post-submit-btn">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                Publish Job Listing
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- ==================== PAGE: MY LISTINGS ==================== -->
+      <div id="cp-page-my-jobs" class="app-page">
+        <header class="simple-header">
+          <h1 class="page-title">My Job Listings</h1>
+          <p class="header-desc" id="cp-listings-count">All your active and past listings</p>
+        </header>
+        <div class="page-scrollable">
+
+          <div class="section-card">
+            <div class="section-card-header">
+              <div class="section-card-title">All Posted Listings</div>
+              <button class="btn btn-primary btn-sm" id="cp-listings-post-btn">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                New Listing
+              </button>
+            </div>
+
+            <div id="cp-listings-empty" class="empty-state" style="display:none;">
+              <div class="empty-icon">📂</div>
+              <h3>No listings yet</h3>
+              <p>Post your first job to start receiving applications</p>
+              <button class="btn btn-primary" id="cp-listings-empty-btn">Post a Job →</button>
+            </div>
+
+            <table class="jobs-table" id="cp-jobs-table">
+              <thead>
+                <tr>
+                  <th>Role</th>
+                  <th>Type</th>
+                  <th>Location</th>
+                  <th>Deadline</th>
+                  <th>Applicants</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="cp-jobs-table-body">
+                <!-- Rendered dynamically -->
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ==================== PAGE: APPLICANTS ==================== -->
+      <div id="cp-page-applicants" class="app-page">
+        <header class="simple-header">
+          <h1 class="page-title" id="cp-applicants-title">Applicants</h1>
+          <p class="header-desc" id="cp-applicants-sub">Review and update candidate pipeline stages</p>
+        </header>
+        <div class="page-scrollable">
+
+          <div class="applicants-header">
+            <button class="applicants-back-btn" id="cp-back-to-listings">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+              Back to Listings
+            </button>
+            <span id="cp-applicants-count-badge" style="font-size:0.85rem; color:var(--text-secondary);"></span>
+          </div>
+
+          <div class="applicant-cards-grid" id="cp-applicants-list">
+            <!-- Rendered dynamically -->
+          </div>
+
+          <div class="empty-state" id="cp-applicants-empty" style="display:none;">
+            <div class="empty-icon">👤</div>
+            <h3>No applicants yet</h3>
+            <p>Applicants for this listing will appear here once candidates submit their applications</p>
+          </div>
+
+        </div>
+      </div>
+
+    </main>
+
+    <!-- MOBILE BOTTOM NAV FOR COMPANY PORTAL (shown <=680px) -->
+    <nav class="cp-mobile-nav" aria-label="Employer Mobile Navigation">
+      <button type="button" class="cp-mobile-btn active" data-cp-tab="dashboard">🏠<span>Dashboard</span></button>
+      <button type="button" class="cp-mobile-btn" data-cp-tab="post-job">➕<span>Post Job</span></button>
+      <button type="button" class="cp-mobile-btn" data-cp-tab="my-jobs">📋<span>Listings</span></button>
+      <button type="button" class="cp-mobile-btn cp-mobile-logout" id="cp-mobile-logout-btn">🚪<span>Log Out</span></button>
+    </nav>
+  </div>
+
+  <!-- Toast notification container -->
+  <div class="toast-container" id="cp-toast-container"></div>
+
+  <script src="company-portal.js"></script>
+</body>
+</html>

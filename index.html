@@ -1,0 +1,1557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>HiredUp - Next Gen Job Board</title>
+  <link rel="icon" type="image/png" href="hiredup_logo.png">
+  <!-- Google Fonts: Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Login Screen Container -->
+  <div id="login-container" class="login-container">
+    <div class="login-bg-glow">
+      <div class="glow-orb orb-1"></div>
+      <div class="glow-orb orb-2"></div>
+      <div class="glow-orb orb-3"></div>
+    </div>
+    
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="brand-logo">
+          <img src="hiredup_logo.png" alt="HiredUp" class="brand-logo-img" width="34" height="34">
+        </div>
+        <span class="brand-name">HiredUp</span>
+      </div>
+
+      <div class="login-header">
+        <h2 id="login-title">Welcome back</h2>
+        <p id="login-subtitle">Enter your credentials to access your dashboard</p>
+      </div>
+
+      <div class="alert alert-error" id="login-alert" style="display: none;">
+        <span class="alert-message">Invalid email or password.</span>
+      </div>
+
+      <form id="login-form" class="login-form">
+        <!-- Name field (shown only in register mode) -->
+        <div class="input-group" id="name-input-group" style="display: none;">
+          <label for="login-name">Full Name</label>
+          <div class="input-wrapper">
+            <svg class="input-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <input type="text" id="login-name" placeholder="John Doe">
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label for="login-email">Email Address</label>
+          <div class="input-wrapper">
+            <svg class="input-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="M22 6l-10 7L2 6"/></svg>
+            <input type="email" id="login-email" placeholder="alex@hiredup.io" required>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <div class="label-row">
+            <label for="login-password">Password</label>
+            <a href="#" class="forgot-link" id="forgot-password-link">Forgot password?</a>
+          </div>
+          <div class="input-wrapper">
+            <svg class="input-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+            <input type="password" id="login-password" placeholder="••••••••" required>
+            <button type="button" class="password-toggle" id="password-toggle-btn" aria-label="Toggle password visibility">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- OTP Input Group (shown during verification step) -->
+        <div class="input-group" id="otp-input-group" style="display: none;">
+          <label for="login-otp">6-Digit Verification Code (OTP)</label>
+          <div class="input-wrapper">
+            <span class="input-icon" style="font-size: 14px; line-height: 1;">🔑</span>
+            <input type="text" id="login-otp" placeholder="Enter 6-digit OTP code" maxlength="6" style="padding-left: 36px;">
+          </div>
+        </div>
+
+        <div class="form-options" id="remember-me-group">
+          <label class="checkbox-container">
+            <input type="checkbox" id="login-remember" checked>
+            <span class="checkmark"></span>
+            Remember me
+          </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block btn-lg" id="submit-auth-btn">
+          Sign In
+        </button>
+      </form>
+
+      <div class="divider">
+        <span>or</span>
+      </div>
+
+      <button type="button" class="btn btn-secondary btn-block" id="demo-login-btn">
+        <span class="demo-icon">⚡</span> Sign In as Alex Kim (Demo)
+      </button>
+
+      <div class="login-footer">
+        <span id="toggle-auth-mode-text">Don't have an account?</span>
+        <button type="button" class="auth-toggle-link" id="toggle-auth-mode-btn">Sign up</button>
+      </div>
+
+      <!-- Company Portal Link -->
+      <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--glass-border); text-align: center; display: flex; flex-direction: column; gap: 10px; align-items: center;">
+        <a href="company-portal.html" style="font-size: 0.8rem; color: var(--text-muted); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: color 0.2s;" onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--text-muted)'">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 21h18M5 21V5a2 2 0 012-2h10a2 2 0 012 2v16M9 7h2M9 11h2M9 15h2M13 7h2M13 11h2M13 15h2"/></svg>
+          For Companies — Post a Job →
+        </a>
+        <button type="button" id="configure-server-btn" style="background: none; border: none; color: var(--text-muted); font-size: 0.75rem; cursor: pointer; text-decoration: underline;">
+          Backend Server Settings
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-width desktop app container -->
+  <div class="app-layout" style="display: none;">
+    
+    <!-- LEFT SIDEBAR NAVIGATION -->
+    <aside class="sidebar-nav">
+      <div class="sidebar-brand">
+        <div class="brand-logo">
+          <img src="hiredup_logo.png" alt="HiredUp" class="brand-logo-img" width="30" height="30">
+        </div>
+        <span class="brand-name">HiredUp</span>
+      </div>
+
+      <nav class="sidebar-menu">
+        <button class="nav-link active" data-tab="home" aria-label="Home">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-link" data-tab="explore" aria-label="Explore">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 10.9c-.61 0-1.1.49-1.1 1.1s.49 1.1 1.1 1.1c.61 0 1.1-.49 1.1-1.1s-.49-1.1-1.1-1.1zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm2.19 12.19L6 18l3.81-8.19L18 6l-3.81 8.19z"/></svg>
+          <span>Explore Roles</span>
+        </button>
+        <button class="nav-link" data-tab="saved" aria-label="Saved">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
+          <span>Saved Jobs</span>
+        </button>
+        <button class="nav-link" data-tab="companies" aria-label="Companies">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 21h18M5 21V5a2 2 0 012-2h10a2 2 0 012 2v16M9 7h2M9 11h2M9 15h2M13 7h2M13 11h2M13 15h2"/></svg>
+          <span>Companies</span>
+        </button>
+        <button class="nav-link" data-tab="prep" aria-label="Prep">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+          <span>Interview Prep</span>
+        </button>
+        <button class="nav-link" data-tab="messaging" aria-label="Messaging">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+          <span>Messaging</span>
+        </button>
+        <button class="nav-link" data-tab="analytics" aria-label="Analytics">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+          <span>Analytics</span>
+        </button>
+        <button class="nav-link" data-tab="negotiation" aria-label="Negotiation">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+          <span>Negotiation Bot</span>
+        </button>
+        <button class="nav-link" data-tab="profile" aria-label="Profile">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+          <span>My Profile</span>
+        </button>
+        <button class="nav-link" data-tab="settings" aria-label="Settings">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 15a3 3 0 100-6 3 3 0 000 6z"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+          <span>Settings</span>
+        </button>
+        <button class="nav-link" data-tab="feedback" aria-label="Feedback">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
+          <span>Feedback & Support</span>
+        </button>
+        <button class="nav-link logout-btn" id="sidebar-logout-btn" aria-label="Log Out" style="margin-top: 12px; border-top: 1px solid var(--glass-border); border-radius: 0; padding-top: 16px;">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Log Out</span>
+        </button>
+      </nav>
+
+      <!-- Sidebar profile summary footer -->
+      <div class="sidebar-profile-footer" id="sidebar-avatar-trigger">
+        <div class="footer-avatar">AK</div>
+        <div class="footer-profile-info">
+          <span class="user-fullname">Alex Kim</span>
+          <span class="user-role-title">CS & Design Student</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MOBILE SIDEBAR BACKDROP (shown when drawer opens on <=768px) -->
+    <div class="mobile-sidebar-backdrop" id="mobile-sidebar-backdrop"></div>
+
+    <!-- MAIN VIEWPORT CONTAINER -->
+    <main class="main-content-viewport">
+      <!-- MOBILE TOP BAR (shown at <=768px) -->
+      <div class="mobile-topbar">
+        <button type="button" class="mobile-drawer-toggle" id="mobile-drawer-toggle" aria-label="Open navigation menu">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="mobile-topbar-brand">
+          <img src="hiredup_logo.png" alt="HiredUp" class="brand-logo-img" width="26" height="26">
+          <span>HiredUp</span>
+        </div>
+        <button type="button" class="mobile-topbar-profile" id="mobile-topbar-profile-btn" aria-label="My Profile">
+          <span id="mobile-topbar-initials">AK</span>
+        </button>
+      </div>
+      
+      <!-- ==================== PAGE 1: HOME (DASHBOARD) ==================== -->
+      <div id="page-home" class="app-page active">
+        <!-- Header area -->
+        <header class="main-header">
+          <div class="user-greeting">
+            <span class="greeting-subtitle">Find Your Next Opportunity</span>
+            <h1 class="greeting-title">Good morning, Alex Kim 👋</h1>
+          </div>
+          <div class="header-actions">
+            <!-- Notifications Dropdown Trigger Container -->
+            <div class="notification-container-relative">
+              <button class="icon-btn relative notification-trigger" id="notification-bell-btn" aria-label="Notifications">
+                <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+                <span class="notification-badge" id="notification-badge-el" style="display: none;"></span>
+              </button>
+              
+              <!-- Real Notifications Dropdown Menu -->
+              <div class="notification-dropdown" id="notification-dropdown-menu">
+                <div class="notification-dropdown-header">
+                  <h3>Alerts & Notifications</h3>
+                  <button id="notification-clear-all" class="clear-all-link">Clear all</button>
+                </div>
+                <div class="notification-dropdown-list" id="notification-list-items">
+                  <!-- Generated dynamically -->
+                  <div class="notification-empty">No new notifications</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- Search and filters block -->
+        <div class="search-section">
+          <div class="search-bar-wrapper">
+            <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <input type="text" id="search-input" placeholder="Search roles, companies, or skills...">
+            <button id="search-clear-btn" class="clear-btn" style="display:none;" aria-label="Clear search">&times;</button>
+          </div>
+          <button class="filter-toggle-btn" id="filter-panel-toggle" aria-label="Toggle filters">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+          </button>
+        </div>
+
+        <!-- Filter panel content -->
+        <div class="filter-dropdown-panel" id="filter-dropdown">
+          <div class="filter-group">
+            <span class="filter-label">Category</span>
+            <div class="filter-tags-row" id="filter-categories-tags">
+              <button class="filter-tag active" data-category="All">All</button>
+              <button class="filter-tag" data-category="Engineering">Engineering</button>
+              <button class="filter-tag" data-category="Design">Design</button>
+              <button class="filter-tag" data-category="Data">Data</button>
+              <button class="filter-tag" data-category="Marketing">Marketing</button>
+              <button class="filter-tag" data-category="Finance">Finance</button>
+            </div>
+          </div>
+          <div class="filter-group">
+            <span class="filter-label">Opportunity Type</span>
+            <div class="filter-tags-row" id="filter-types-tags">
+              <button class="filter-tag active" data-type="All">All</button>
+              <button class="filter-tag" data-type="Internship">Internship</button>
+              <button class="filter-tag" data-type="Part-time">Part-time</button>
+              <button class="filter-tag" data-type="Full-time">Full-time</button>
+              <button class="filter-tag" data-type="Co-op">Co-op</button>
+            </div>
+          </div>
+          <div class="filter-group">
+            <span class="filter-label">Experience Level</span>
+            <div class="filter-tags-row" id="filter-experience-tags">
+              <button class="filter-tag active" data-exp="All">All Levels</button>
+              <button class="filter-tag" data-exp="Entry">Entry Level</button>
+              <button class="filter-tag" data-exp="Intermediate">Mid Level</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scrollable content area -->
+        <div class="dashboard-scrollable-content">
+          <div class="dashboard-columns-grid">
+            
+            <!-- LEFT MAIN COLUMN: OPPORTUNITIES -->
+            <div class="dashboard-main-col">
+              <section class="dashboard-section">
+                <div class="section-header">
+                  <h2 class="section-title" id="opportunities-list-title">All Opportunities</h2>
+                  <span class="results-badge" id="opportunities-count">8 jobs</span>
+                </div>
+                <div class="vertical-list" id="opportunities-list">
+                  <div class="skeleton-job-row"></div>
+                  <div class="skeleton-job-row"></div>
+                  <div class="skeleton-job-row"></div>
+                </div>
+              </section>
+            </div>
+
+            <!-- RIGHT ASIDE COLUMN: BEST MATCHES -->
+            <div class="dashboard-side-col">
+              <section class="dashboard-section">
+                <div class="section-header">
+                  <h2 class="section-title">Best Matches for You</h2>
+                  <button class="see-all-link" id="home-best-matches-see-all">See all</button>
+                </div>
+                <div class="best-matches-desktop-list" id="best-matches-list">
+                  <div class="skeleton-match-card"></div>
+                  <div class="skeleton-match-card"></div>
+                </div>
+              </section>
+            </div>
+
+          </div>
+
+          <!-- Application Pipeline Kanban Tracker Section -->
+          <section class="dashboard-section" style="margin-top: 36px; border-top: 1px solid var(--glass-border); padding-top: 28px;">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">Your Application Pipeline</h2>
+                <p class="header-desc">Drag and drop cards or click details to manage interview stages</p>
+              </div>
+              <span class="results-badge" id="kanban-total-badge">0 applications</span>
+            </div>
+            
+            <div class="kanban-board">
+              <div class="kanban-column" data-status="Applied">
+                <div class="kanban-column-header">
+                  <span class="k-dot dot-applied"></span>
+                  <h4>Applied</h4>
+                  <span class="k-count" id="count-applied">0</span>
+                </div>
+                <div class="kanban-cards-list" id="kanban-list-applied" data-status="Applied">
+                  <!-- Dynamic cards -->
+                </div>
+              </div>
+              
+              <div class="kanban-column" data-status="In Review">
+                <div class="kanban-column-header">
+                  <span class="k-dot dot-inreview"></span>
+                  <h4>In Review</h4>
+                  <span class="k-count" id="count-inreview">0</span>
+                </div>
+                <div class="kanban-cards-list" id="kanban-list-inreview" data-status="In Review">
+                  <!-- Dynamic cards -->
+                </div>
+              </div>
+              
+              <div class="kanban-column" data-status="Interview">
+                <div class="kanban-column-header">
+                  <span class="k-dot dot-interview"></span>
+                  <h4>Interview</h4>
+                  <span class="k-count" id="count-interview">0</span>
+                </div>
+                <div class="kanban-cards-list" id="kanban-list-interview" data-status="Interview">
+                  <!-- Dynamic cards -->
+                </div>
+              </div>
+              
+              <div class="kanban-column" data-status="Offer">
+                <div class="kanban-column-header">
+                  <span class="k-dot dot-offer"></span>
+                  <h4>Offer</h4>
+                  <span class="k-count" id="count-offer">0</span>
+                </div>
+                <div class="kanban-cards-list" id="kanban-list-offer" data-status="Offer">
+                  <!-- Dynamic cards -->
+                </div>
+              </div>
+
+              <div class="kanban-column" data-status="Rejected">
+                <div class="kanban-column-header">
+                  <span class="k-dot dot-rejected"></span>
+                  <h4>Rejected</h4>
+                  <span class="k-count" id="count-rejected">0</span>
+                </div>
+                <div class="kanban-cards-list" id="kanban-list-rejected" data-status="Rejected">
+                  <!-- Dynamic cards -->
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Recent Activity Log Widget -->
+          <section class="dashboard-section" style="margin-top: 36px; border-top: 1px solid var(--glass-border); padding-top: 28px;">
+            <h2 class="section-title">Recent Activity Logs</h2>
+            <div class="activity-log-container" id="dashboard-activity-log">
+              <!-- Rendered dynamically -->
+              <div class="activity-row">
+                <span class="activity-time">Just Now</span>
+                <span class="activity-text">Welcome back! Application database initialized.</span>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- ==================== PAGE 2: EXPLORE ==================== -->
+      <div id="page-explore" class="app-page">
+        <header class="simple-header">
+          <h1 class="page-title">Explore Opportunities</h1>
+          <p class="header-desc">Search and filter across our entire database of active career listings</p>
+        </header>
+
+        <div class="explore-sticky-header">
+          <div class="explore-tabs" id="explore-discipline-tabs">
+            <button class="explore-tab active" data-explore-category="All">All Disciplines</button>
+            <button class="explore-tab" data-explore-category="Engineering">Engineering</button>
+            <button class="explore-tab" data-explore-category="Design">Design</button>
+            <button class="explore-tab" data-explore-category="Data">Data Sciences</button>
+            <button class="explore-tab" data-explore-category="Marketing">Marketing</button>
+            <button class="explore-tab" data-explore-category="Finance">Finance</button>
+          </div>
+
+          <div class="remote-toggle-row">
+            <button class="remote-toggle-pill" id="explore-remote-pill">
+              <span class="pulse-indicator"></span>
+              Remote only
+            </button>
+            <span class="results-count" id="explore-results-count">8 results found</span>
+          </div>
+        </div>
+
+        <div class="explore-scrollable-content">
+          <div class="explore-columns-grid">
+            
+            <!-- LEFT MAIN COL: RESULTS GRID -->
+            <div class="explore-main-col">
+              <div class="explore-results-grid" id="explore-jobs-grid">
+                <!-- Rendered dynamically -->
+              </div>
+            </div>
+
+            <!-- RIGHT SIDE COL: FILTERS CLOUD & TRENDS -->
+            <div class="explore-side-col">
+              <div class="filter-sidebar-card">
+                <section class="explore-section no-top-border">
+                  <h3 class="subsection-title">Trending Searches</h3>
+                  <div class="tags-cloud" id="trending-searches-cloud">
+                    <button class="trend-tag">Software Engineer Intern</button>
+                    <button class="trend-tag">UX Design</button>
+                    <button class="trend-tag">Data Science</button>
+                    <button class="trend-tag">Product Manager</button>
+                    <button class="trend-tag">Marketing Co-op</button>
+                  </div>
+                </section>
+
+                <section class="explore-section">
+                  <h3 class="subsection-title">Browse by Location</h3>
+                  <div class="tags-cloud" id="locations-cloud">
+                    <button class="loc-tag">Bengaluru</button>
+                    <button class="loc-tag">Mumbai</button>
+                    <button class="loc-tag">Remote</button>
+                    <button class="loc-tag">Pune</button>
+                    <button class="loc-tag">Hyderabad</button>
+                    <button class="loc-tag">Delhi</button>
+                  </div>
+                </section>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== PAGE 3: SAVED JOBS ==================== -->
+      <div id="page-saved" class="app-page">
+        <header class="simple-header">
+          <h1 class="page-title">Saved Jobs & Wishlist</h1>
+          <p class="header-desc" id="saved-jobs-count">2 saved opportunities</p>
+        </header>
+
+        <div class="saved-scrollable-content">
+          <div class="saved-jobs-layout-grid">
+            <!-- Left List containing saved job cards with user editable notes! -->
+            <div class="saved-jobs-main-col">
+              <div class="vertical-list" id="saved-jobs-list">
+                <!-- Rendered dynamically -->
+              </div>
+              
+              <!-- Empty state display -->
+              <div class="empty-state" id="saved-empty-state" style="display:none;">
+                <div class="empty-icon">📂</div>
+                <h3>No saved opportunities yet</h3>
+                <p>Bookmark opportunities to view them here later</p>
+                <button class="btn btn-primary" id="saved-explore-btn">Explore Opportunities</button>
+              </div>
+            </div>
+
+            <!-- Right Column Calendar & Wishlist Deadlines tracker widget -->
+            <div class="saved-jobs-side-col">
+              <div class="filter-sidebar-card">
+                <h3 class="subsection-title">Upcoming Deadlines</h3>
+                <div class="deadline-list-tracker" id="saved-deadlines-tracker">
+                  <!-- Rendered dynamically -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== PAGE 4: COMPANY PROFILES ==================== -->
+      <div id="page-companies" class="app-page">
+        <header class="simple-header" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+          <div>
+            <h1 class="page-title">Company Profiles</h1>
+            <p class="header-desc">Explore company cultures, employee reviews, and open roles at leading firms</p>
+          </div>
+          <button class="btn btn-primary" id="btn-add-company-modal" style="display: flex; align-items: center; gap: 8px; padding: 10px 16px; font-size: 13px; font-weight: 600;">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            Add Company
+          </button>
+        </header>
+
+        <div class="search-section">
+          <div class="search-bar-wrapper">
+            <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <input type="text" id="company-search-input" placeholder="Search company name, industry, size...">
+          </div>
+        </div>
+
+        <div class="explore-scrollable-content" style="padding-top: 8px;">
+          <div class="companies-grid" id="companies-grid-container">
+            <!-- Dynamic Company Cards -->
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== PAGE 5: INTERVIEW PREPARATION ==================== -->
+      <div id="page-prep" class="app-page">
+        <header class="simple-header">
+          <h1 class="page-title">Interview Preparation Suite</h1>
+          <p class="header-desc">Practice technical challenges in our sandbox and test your behavioral readiness</p>
+        </header>
+
+        <div class="explore-scrollable-content">
+          <div class="prep-layout-grid">
+            
+            <!-- Technical Coding Sandbox -->
+            <div class="prep-card">
+              <div class="prep-card-header">
+                <h3>💻 Technical Sandbox</h3>
+                <div class="sandbox-controls">
+                  <select id="sandbox-problem-select" class="sandbox-select">
+                    <option value="twosum">Two Sum (Arrays)</option>
+                    <option value="revstr">Reverse String (String)</option>
+                    <option value="parentheses">Valid Parentheses (Stack)</option>
+                  </select>
+                  <select id="sandbox-lang-select" class="sandbox-select">
+                    <option value="python">Python 3</option>
+                    <option value="javascript">JavaScript</option>
+                  </select>
+                </div>
+              </div>
+              
+              <div class="problem-statement" id="sandbox-problem-statement">
+                <!-- Rendered dynamically -->
+              </div>
+              
+              <div class="code-editor-area">
+                <textarea id="sandbox-code-editor" spellcheck="false" class="editor-textarea"># Write your solution here</textarea>
+              </div>
+              
+              <div class="sandbox-footer">
+                <div class="console-output" id="sandbox-console-log">Console: Ready. Click Run Code to test.</div>
+                <button class="btn btn-primary" id="sandbox-run-btn">Run Code</button>
+              </div>
+            </div>
+
+            <!-- Behavioral Interview Coach -->
+            <div class="prep-card">
+              <div class="prep-card-header">
+                <h3>🎙️ Behavioral AI Coach</h3>
+                <select id="behavioral-prompt-select" class="sandbox-select">
+                  <option value="conflict">Resolving team conflicts</option>
+                  <option value="failure">A time you failed & learned</option>
+                  <option value="whyus">Why do you want to join us?</option>
+                </select>
+              </div>
+
+              <div class="behavioral-body">
+                <p class="prompt-text" id="behavioral-question-prompt">"Tell me about a time when you faced a conflict with a team member. How did you handle it?"</p>
+                <div class="response-textarea-wrapper">
+                  <textarea id="behavioral-response-text" placeholder="Type your STAR-method response here... (Situation, Task, Action, Result)" class="response-textarea"></textarea>
+                </div>
+                
+                <div class="behavioral-actions">
+                  <button class="btn btn-secondary" id="behavioral-quick-fill">⚡ Load Sample Answer</button>
+                  <button class="btn btn-primary" id="behavioral-analyze-btn">Analyze Response</button>
+                </div>
+
+                <!-- AI Assessment Report -->
+                <div class="behavioral-report" id="behavioral-report-box" style="display: none;">
+                  <h4>🤖 AI Feedback Report</h4>
+                  <div class="report-metrics-grid">
+                    <div class="rmetric-card">
+                      <span class="rmetric-title">STAR Score</span>
+                      <span class="rmetric-val" id="bmetric-star">85%</span>
+                    </div>
+                    <div class="rmetric-card">
+                      <span class="rmetric-title">Clarity</span>
+                      <span class="rmetric-val text-green" id="bmetric-clarity">High</span>
+                    </div>
+                    <div class="rmetric-card">
+                      <span class="rmetric-title">Keywords</span>
+                      <span class="rmetric-val text-accent" id="bmetric-keywords">4 Matched</span>
+                    </div>
+                  </div>
+                  <div class="report-bullets">
+                    <h5>Key Recommendations</h5>
+                    <ul id="behavioral-suggestions-list">
+                      <!-- Dynamic -->
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== PAGE 6: MESSAGING SYSTEM ==================== -->
+      <div id="page-messaging" class="app-page">
+        <header class="simple-header">
+          <h1 class="page-title">Hiring Channels Chat</h1>
+          <p class="header-desc">Chat directly with company recruiters and hiring managers</p>
+        </header>
+
+        <div class="explore-scrollable-content" style="padding: 0 32px 32px 32px;">
+          <div class="messaging-layout-card">
+            <!-- Left sidebar contacts -->
+            <div class="chat-contacts-list" id="chat-channels-list">
+              <!-- Rendered dynamically -->
+            </div>
+
+            <!-- Right chat thread panel -->
+            <div class="chat-thread-container">
+              <div class="chat-thread-header">
+                <div class="active-contact-avatar" id="chat-header-avatar">SC</div>
+                <div class="active-contact-meta">
+                  <h4 id="chat-header-name">Sarah Chen</h4>
+                  <span id="chat-header-role">Lead Tech Recruiter at Stripe</span>
+                </div>
+              </div>
+
+              <!-- Message History list -->
+              <div class="chat-messages-scroll" id="chat-messages-box">
+                <!-- Rendered dynamically -->
+              </div>
+
+              <!-- Quick reply prompts helper -->
+              <div class="quick-reply-row" id="chat-quick-templates">
+                <button class="quick-reply-tag">Thanks for the update!</button>
+                <button class="quick-reply-tag">I'm available next Monday</button>
+                <button class="quick-reply-tag">Can we coordinate an interview?</button>
+              </div>
+
+              <!-- Input bar -->
+              <div class="chat-input-bar">
+                <input type="text" id="chat-msg-input" placeholder="Type your message to the hiring manager...">
+                <button class="btn btn-primary" id="chat-send-btn">Send</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== PAGE 7: ANALYTICS & INSIGHTS ==================== -->
+      <div id="page-analytics" class="app-page">
+        <header class="simple-header">
+          <h1 class="page-title">Analytics & Insights</h1>
+          <p class="header-desc">Gain statistical insights into your application funnel, profile reach, and valuation</p>
+        </header>
+
+        <div class="profile-scrollable-content">
+          <div class="analytics-metrics-grid">
+            <div class="stat-card">
+              <span class="stat-value" id="stats-total-apps">12</span>
+              <span class="stat-label">Total Applications</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-value" id="stats-conv-rate">25%</span>
+              <span class="stat-label">Interview Rate</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-value" id="stats-avg-match">89%</span>
+              <span class="stat-label">Avg AI Match Score</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-value">₹81,250</span>
+              <span class="stat-label">Est. Monthly Valuation</span>
+            </div>
+          </div>
+
+          <div class="analytics-charts-grid">
+            <!-- Chart 1: Visual Funnel -->
+            <div class="chart-card">
+              <h3>Pipeline Stage Distribution</h3>
+              <div class="funnel-container" id="analytics-funnel-graph">
+                <!-- Rendered via custom CSS bars -->
+              </div>
+            </div>
+
+            <!-- Chart 2: Salary Comparative -->
+            <div class="chart-card">
+              <h3>Compensation Benchmarks (Regional Internships)</h3>
+              <div class="bar-chart-container">
+                <div class="bar-row">
+                  <span class="bar-label">Our Average Offer</span>
+                  <div class="bar-fill-wrapper">
+                    <div class="bar-fill fill-primary" style="width: 85%;"></div>
+                  </div>
+                  <span class="bar-val">₹81.2k</span>
+                </div>
+                <div class="bar-row">
+                  <span class="bar-label">Stripe (SWE)</span>
+                  <div class="bar-fill-wrapper">
+                    <div class="bar-fill fill-cyan" style="width: 90%;"></div>
+                  </div>
+                  <span class="bar-val">₹85.0k</span>
+                </div>
+                <div class="bar-row">
+                  <span class="bar-label">Spotify (Data)</span>
+                  <div class="bar-fill-wrapper">
+                    <div class="bar-fill fill-cyan" style="width: 80%;"></div>
+                  </div>
+                  <span class="bar-val">₹78.0k</span>
+                </div>
+                <div class="bar-row">
+                  <span class="bar-label">Figma (Design)</span>
+                  <div class="bar-fill-wrapper">
+                    <div class="bar-fill fill-cyan" style="width: 75%;"></div>
+                  </div>
+                  <span class="bar-val">₹72.0k</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Profile Views Feed -->
+          <section class="dashboard-section" style="margin-top: 32px;">
+            <h3 class="subsection-title">Search Appearances & Recruiter Activity</h3>
+            <div class="activity-log-container" id="analytics-appearances-list">
+              <!-- Rendered dynamically -->
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- ==================== PAGE 8: SALARY NEGOTIATION BOT ==================== -->
+      <div id="page-negotiation" class="app-page">
+        <header class="simple-header">
+          <h1 class="page-title">Salary & Negotiation Bot</h1>
+          <p class="header-desc">Benchmark your job offers and auto-generate persuasive counter-proposal email scripts</p>
+        </header>
+
+        <div class="explore-scrollable-content">
+          <div class="negotiation-grid">
+            
+            <!-- Calculator input card -->
+            <div class="prep-card">
+              <h3>📊 Benchmarking Calculator</h3>
+              <form id="negotiation-form" class="feedback-form" style="gap: 16px; margin-top: 14px;">
+                <div class="feedback-input-group">
+                  <label>Company Name</label>
+                  <input type="text" id="neg-company" placeholder="e.g. Stripe" value="Stripe" required>
+                </div>
+                <div class="feedback-input-group">
+                  <label>Proposed Base Compensation (Monthly)</label>
+                  <input type="number" id="neg-salary" placeholder="e.g. 75000" value="75000" required>
+                </div>
+                <div class="feedback-form-row">
+                  <div class="feedback-input-group flex-1">
+                    <label>Role Level</label>
+                    <select id="neg-level">
+                      <option value="intern" selected>Internship / Co-op</option>
+                      <option value="entry">Entry Level Graduate</option>
+                      <option value="mid">Mid Level Associate</option>
+                    </select>
+                  </div>
+                  <div class="feedback-input-group flex-1">
+                    <label>Location</label>
+                    <select id="neg-location">
+                      <option value="bengaluru" selected>Bengaluru / Metro</option>
+                      <option value="remote">Remote (India)</option>
+                      <option value="other">Tier-2 Cities</option>
+                    </select>
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Assess Offer Valuation</button>
+              </form>
+
+              <!-- Benchmarking report cards -->
+              <div class="negotiation-assessment" id="neg-assessment-box" style="display: none; margin-top: 20px;">
+                <h4>Assessment Output</h4>
+                <div class="range-visualiser">
+                  <div class="range-line-bar"></div>
+                  <div class="range-marker marker-market" id="marker-average" style="left: 65%;">Market Average</div>
+                  <div class="range-marker marker-offer" id="marker-user-offer" style="left: 45%;">Your Offer</div>
+                </div>
+                <p class="assessment-rating" id="neg-rating-verdict">Your offer is 11% below the average benchmarks for SWE Intern roles in Bengaluru.</p>
+              </div>
+            </div>
+
+            <!-- Output Email Draft generator -->
+            <div class="prep-card">
+              <h3>📧 Counter-Offer Negotiation Scripts</h3>
+              <p class="step-desc">Select a negotiation style to customize your AI counter-offer response template.</p>
+              
+              <div class="negotiation-tabs" id="neg-script-tabs">
+                <button class="explore-tab active" data-style="polite">Polite & Competitive</button>
+                <button class="explore-tab" data-style="competing">Competing Offer Angle</button>
+                <button class="explore-tab" data-style="skills">Skills & Value Angle</button>
+              </div>
+
+              <div class="script-box">
+                <textarea id="neg-script-textarea" readonly class="script-textarea"></textarea>
+                <button class="btn btn-secondary btn-block" id="neg-copy-script-btn">📋 Copy Script to Clipboard</button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== PAGE 9: MY PROFILE ==================== -->
+      <div id="page-profile" class="app-page">
+        <header class="profile-header-desktop">
+          <div class="profile-meta-top">
+            <h1 class="page-title">My Profile</h1>
+            <button class="settings-btn" aria-label="Settings" onclick="switchTab('settings')">
+              <svg viewBox="0 0 24 24" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2.5"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="profile-scrollable-content">
+          <div class="profile-columns-grid">
+            
+            <!-- LEFT MAIN COL: METRICS & WORK HISTORY -->
+            <div class="profile-main-col">
+              <div class="profile-summary-header-row">
+                <div class="profile-card flex-1">
+                  <div class="profile-avatar-wrapper">
+                    <div class="profile-avatar">AK</div>
+                    <div class="avatar-ring"></div>
+                  </div>
+                  <div class="profile-info">
+                    <h2>Alex Kim</h2>
+                    <p>Computer Science & Design Student</p>
+                    <span class="location-badge-small">📍 Bengaluru, India / Remote</span>
+                  </div>
+                </div>
+
+                <!-- Profile Strength Panel -->
+                <div class="profile-strength-panel flex-1" id="strength-panel">
+                  <div class="strength-left">
+                    <div class="progress-ring-container">
+                      <svg class="progress-ring" width="60" height="60">
+                        <circle class="progress-ring-bg" stroke="rgba(255,255,255,0.08)" stroke-width="5" fill="transparent" r="24" cx="30" cy="30"/>
+                        <circle class="progress-ring-bar" stroke="url(#gradient-accent)" stroke-width="5" fill="transparent" r="24" cx="30" cy="30" stroke-dasharray="150.79" stroke-dashoffset="27.14" stroke-linecap="round"/>
+                        <defs>
+                          <linearGradient id="gradient-accent" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#818cf8" />
+                            <stop offset="100%" stop-color="#4f46e5" />
+                          </linearGradient>
+                        </defs>
+                      </svg>
+                      <span class="progress-text" id="strength-val">82%</span>
+                    </div>
+                  </div>
+                  <div class="strength-right">
+                    <h3>Profile Strength</h3>
+                    <p id="strength-tip">Add a resume to reach 100% and get noticed by recruiters.</p>
+                    <label class="upload-resume-btn" id="resume-upload-label">
+                      <input type="file" id="resume-file-input" style="display:none;" accept=".pdf,.doc,.docx">
+                      <svg viewBox="0 0 24 24" width="14" height="14"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" d="M12 16V8m0 8l-3-3m3 3l3-3M5 21h14c1.1 0 2-.9 2-2v-4c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v4c0 1.1.9 2 2 2z"/></svg>
+                      Upload Resume
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Uploaded Resume Details Card -->
+              <div class="profile-resume-details-card" id="uploaded-resume-card" style="display: none; margin-top: 16px;">
+                <div class="resume-card-header">
+                  <div class="resume-pdf-icon">📄</div>
+                  <div class="resume-meta">
+                    <h4 id="resume-filename">alex_kim_resume.pdf</h4>
+                    <span>PDF &bull; 245 KB &bull; Uploaded just now</span>
+                  </div>
+                  <button class="delete-resume-btn" id="delete-resume-btn" aria-label="Delete resume">&times;</button>
+                </div>
+                <div class="resume-ai-insights">
+                  <span class="insights-title">🤖 AI Match Assessment</span>
+                  <ul class="insights-list">
+                    <li><strong>Match strength:</strong> Strong alignment for Frontend and Design roles.</li>
+                    <li><strong>Key keywords matched:</strong> React, TypeScript, Figma, Git.</li>
+                    <li><strong>Optimization tip:</strong> Add database indexing or SQL projects to qualify for backend intern roles.</li>
+                  </ul>
+                </div>
+              </div>
+
+              <!-- About Me Section -->
+              <section class="profile-section" style="border-top: none; padding-top: 0; margin-top: 16px; margin-bottom: 16px;">
+                <div class="section-header-btn">
+                  <h3 class="subsection-title">About Me</h3>
+                  <button class="edit-link" id="bio-edit-btn">Edit</button>
+                </div>
+                <p class="exp-desc" id="bio-text-display" style="font-size: 13px; line-height: 1.5; color: var(--text-sub);">
+                  I am a passionate CS and design student looking to build beautiful, responsive user interfaces. I love working with React, CSS layouts, and building interactive web tools.
+                </p>
+                <div class="bio-edit-form" id="bio-edit-form" style="display: none; margin-top: 12px;">
+                  <textarea id="edit-bio-textarea" style="width: 100%; height: 80px; background: rgba(0,0,0,0.15); border: 1px solid var(--glass-border); border-radius: var(--radius-md); padding: 12px; color: var(--text-main); font-family: inherit; font-size: 13px; resize: vertical; outline: none;"></textarea>
+                  <button type="button" class="btn btn-primary btn-sm" id="bio-save-btn" style="margin-top: 8px;">Save Bio</button>
+                </div>
+              </section>
+
+              <!-- Quick Stats row -->
+              <div class="profile-stats-grid">
+                <div class="stat-card">
+                  <span class="stat-value">3.8</span>
+                  <span class="stat-label">Cumulative GPA</span>
+                </div>
+                <div class="stat-card">
+                  <span class="stat-value" id="profile-applied-count">12</span>
+                  <span class="stat-label">Applications</span>
+                </div>
+                <div class="stat-card">
+                  <span class="stat-value">1</span>
+                  <span class="stat-label">Offer Received</span>
+                </div>
+              </div>
+
+              <!-- Experience History -->
+              <section class="profile-section">
+                <h3 class="subsection-title">Experience</h3>
+                <div class="experience-list">
+                  <div class="exp-item">
+                    <div class="exp-logo-placeholder logo-green">S</div>
+                    <div class="exp-body">
+                      <h4>Web Development Intern</h4>
+                      <p class="exp-meta">StartupXYZ &bull; May - Aug 2025</p>
+                      <p class="exp-desc">Built frontend features using React/TypeScript, improving conversion rate by 15%.</p>
+                    </div>
+                  </div>
+                  <div class="exp-item">
+                    <div class="exp-logo-placeholder logo-blue">U</div>
+                    <div class="exp-body">
+                      <h4>Teaching Assistant</h4>
+                      <p class="exp-meta">State University &bull; Jan - May 2025</p>
+                      <p class="exp-desc">Led recitations and graded assignments for Data Structures (120+ students).</p>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Education Section -->
+              <section class="profile-section">
+                <div class="section-header-btn">
+                  <h3 class="subsection-title">Education</h3>
+                  <button class="edit-link" id="education-edit-btn">Edit</button>
+                </div>
+                <div class="education-display" id="education-display-box">
+                  <div class="exp-item" style="margin-bottom: 0;">
+                    <div class="exp-logo-placeholder logo-blue">U</div>
+                    <div class="exp-body">
+                      <h4 id="edu-school">State University</h4>
+                      <p class="exp-meta" id="edu-degree-meta">B.S. in Computer Science &bull; Class of 2027</p>
+                      <p class="exp-desc" id="edu-gpa-meta">GPA: 3.8 / 4.0</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="education-edit-form" id="education-edit-form" style="display: none; margin-top: 12px; padding: 16px; background: rgba(0,0,0,0.15); border: 1px dashed var(--glass-border); border-radius: var(--radius-md);">
+                  <div class="feedback-form" style="gap: 12px; margin-top: 0;">
+                    <div class="feedback-input-group">
+                      <label>School/University</label>
+                      <input type="text" id="edit-edu-school" value="State University">
+                    </div>
+                    <div class="feedback-input-group">
+                      <label>Degree & Major</label>
+                      <input type="text" id="edit-edu-degree" value="B.S. in Computer Science">
+                    </div>
+                    <div class="feedback-form-row">
+                      <div class="feedback-input-group flex-1">
+                        <label>Graduation Year</label>
+                        <input type="text" id="edit-edu-year" value="2027">
+                      </div>
+                      <div class="feedback-input-group flex-1">
+                        <label>GPA</label>
+                        <input type="text" id="edit-edu-gpa" value="3.8">
+                      </div>
+                    </div>
+                    <button type="button" class="btn btn-primary btn-sm" id="education-save-btn">Save Education</button>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <!-- RIGHT SIDE COL: SKILLS, PREFERENCES & APPLICATIONS -->
+            <div class="profile-side-col">
+              <!-- Skills & Badges -->
+              <section class="profile-section no-top-border">
+                <div class="section-header-btn">
+                  <h3 class="subsection-title">Skills & Capabilities</h3>
+                  <button class="edit-link" id="skills-edit-btn">Edit</button>
+                </div>
+                <div class="skills-tags-container" id="profile-skills-tags">
+                  <span class="skill-tag">React</span>
+                  <span class="skill-tag">TypeScript</span>
+                  <span class="skill-tag">Python</span>
+                  <span class="skill-tag">SQL</span>
+                  <span class="skill-tag">Figma</span>
+                  <span class="skill-tag">Node.js</span>
+                  <span class="skill-tag">Git</span>
+                  <span class="skill-tag">REST APIs</span>
+                </div>
+                
+                <!-- Hidden dynamic Skills Editor Panel -->
+                <div class="skills-editor-panel" id="skills-editor" style="display:none;">
+                  <div class="skills-editor-input-row">
+                    <input type="text" id="new-skill-input" placeholder="Add custom skill...">
+                    <button class="btn btn-secondary btn-sm" id="add-skill-btn">Add</button>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Application Status Stack -->
+              <section class="profile-section">
+                <div class="section-header-btn">
+                  <h3 class="subsection-title">My Applications</h3>
+                  <button class="edit-link" id="apps-view-all-btn">View all</button>
+                </div>
+                <div class="applications-stack-list" id="profile-applications-list">
+                  <!-- Rendered dynamically -->
+                </div>
+              </section>
+
+              <!-- Career Preferences -->
+              <section class="profile-section">
+                <h3 class="subsection-title">Preferences</h3>
+                <div class="pref-list">
+                  <div class="pref-item">
+                    <span class="pref-icon">🎯</span>
+                    <div class="pref-detail">
+                      <span class="pref-title">Role Type</span>
+                      <span class="pref-val">Internship / Co-op</span>
+                    </div>
+                  </div>
+                  <div class="pref-item">
+                    <span class="pref-icon">📂</span>
+                    <div class="pref-detail">
+                      <span class="pref-title">Fields</span>
+                      <span class="pref-val">Engineering, Design</span>
+                    </div>
+                  </div>
+                  <div class="pref-item">
+                    <span class="pref-icon">🌐</span>
+                    <div class="pref-detail">
+                      <span class="pref-title">Work Style</span>
+                      <span class="pref-val">Remote or Hybrid</span>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== PAGE 10: SETTINGS ==================== -->
+      <div id="page-settings" class="app-page">
+        <header class="simple-header">
+          <h1 class="page-title">Settings & Preferences</h1>
+          <p class="header-desc">Customize your theme, dashboard settings, and notifications triggers</p>
+        </header>
+
+        <div class="explore-scrollable-content">
+          <div class="settings-card-wrapper">
+            
+            <div class="prep-card">
+              <h3>🎨 Theme Configuration</h3>
+              <p class="step-desc" style="margin-bottom: 12px;">Choose a color style to personalize the interface accent styling.</p>
+              <div class="theme-selection-grid">
+                <button class="btn theme-choice-btn active" id="theme-blurple-btn" data-theme="blurple">
+                  <span class="theme-color-dot color-blurple"></span> Blurple Space (Default)
+                </button>
+                <button class="btn theme-choice-btn" id="theme-emerald-btn" data-theme="emerald">
+                  <span class="theme-color-dot color-emerald"></span> Emerald Glow
+                </button>
+                <button class="btn theme-choice-btn" id="theme-ruby-btn" data-theme="ruby">
+                  <span class="theme-color-dot color-ruby"></span> Ruby Accent
+                </button>
+                <button class="btn theme-choice-btn" id="theme-gold-btn" data-theme="gold">
+                  <span class="theme-color-dot color-gold"></span> Cyberpunk Gold
+                </button>
+              </div>
+            </div>
+
+            <div class="prep-card" style="margin-top: 24px;">
+              <h3>🔔 Notifications Preferences</h3>
+              <div class="settings-toggle-row">
+                <div>
+                  <h4>Email Notifications</h4>
+                  <p class="label-muted">Receive weekly digests and application status updates in your inbox.</p>
+                </div>
+                <label class="switch-toggle">
+                  <input type="checkbox" id="settings-toggle-email" checked>
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+              
+              <div class="settings-toggle-row" style="margin-top: 16px; border-top: 1px solid var(--glass-border); padding-top: 16px;">
+                <div>
+                  <h4>Hiring Manager Chat Alerts</h4>
+                  <p class="label-muted">Get push-alert triggers when recruiters send direct chat messages.</p>
+                </div>
+                <label class="switch-toggle">
+                  <input type="checkbox" id="settings-toggle-chat" checked>
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+
+              <div class="settings-toggle-row" style="margin-top: 16px; border-top: 1px solid var(--glass-border); padding-top: 16px;">
+                <div>
+                  <h4>Public Profile Reach</h4>
+                  <p class="label-muted">Allow registered recruiters to browse your profile and skills checklist.</p>
+                </div>
+                <label class="switch-toggle">
+                  <input type="checkbox" id="settings-toggle-privacy" checked>
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <div class="prep-card" style="margin-top: 24px; border-color: hsla(350, 89%, 60%, 0.3);">
+              <h3 class="text-accent" style="color: var(--accent-red) !important;">⚠️ Account Controls</h3>
+              <p class="step-desc">Resetting your profile removes all applications, resume file records, and custom settings from local cache.</p>
+              <div class="account-actions-row" style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 12px;">
+                <button class="btn btn-secondary" id="settings-export-btn">📤 Export Application History</button>
+                <button class="btn btn-applied-success" id="settings-reset-btn" style="background: hsla(350, 89%, 60%, 0.15); border-color: var(--accent-red); color: var(--accent-red);">💥 Reset Local Storage</button>
+                <button class="btn btn-applied-success" id="settings-logout-btn" style="background: hsla(350, 89%, 60%, 0.18); border-color: var(--accent-red); color: var(--accent-red);">🚪 Log Out</button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== PAGE 11: FEEDBACK & SUPPORT ==================== -->
+      <div id="page-feedback" class="app-page">
+        <header class="simple-header">
+          <h1 class="page-title">Feedback & Support Desk</h1>
+          <p class="header-desc">Submit feature requests, report bugs, or get support regarding your application pipeline</p>
+        </header>
+
+        <div class="explore-scrollable-content">
+          <div class="feedback-grid">
+            
+            <!-- Submit support tickets -->
+            <div class="prep-card">
+              <h3>🎫 Create Support Ticket</h3>
+              <form id="support-ticket-form" class="feedback-form" style="gap: 16px; margin-top: 14px;">
+                <div class="feedback-form-row">
+                  <div class="feedback-input-group flex-2">
+                    <label>Ticket Subject</label>
+                    <input type="text" id="ticket-subject" placeholder="Describe the issue or feedback..." required>
+                  </div>
+                  <div class="feedback-input-group flex-1">
+                    <label>Category</label>
+                    <select id="ticket-category">
+                      <option value="bug">🐛 Bug Report</option>
+                      <option value="feature">🔥 Feature Request</option>
+                      <option value="question">❓ General Inquiry</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="feedback-input-group">
+                  <label>Message Details</label>
+                  <textarea id="ticket-message" placeholder="Provide as many details as possible..." style="width: 100%; height: 100px; background: rgba(0,0,0,0.15); border: 1px solid var(--glass-border); border-radius: var(--radius-md); padding: 12px; color: var(--text-main); font-family: inherit; font-size: 13px; resize: none; outline: none;" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Submit Ticket</button>
+              </form>
+
+              <!-- Ticket logs display -->
+              <div class="support-tickets-history" style="margin-top: 24px; border-top: 1px solid var(--glass-border); padding-top: 20px;">
+                <h4>Active Ticket Logs</h4>
+                <div class="tickets-list" id="support-tickets-list">
+                  <!-- Rendered dynamically -->
+                  <div class="ticket-row-empty">No tickets logged. Submit the form above.</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Help & FAQ accordion -->
+            <div class="prep-card">
+              <h3>❓ FAQ Accordion Help Center</h3>
+              <p class="step-desc" style="margin-bottom: 16px;">Quick answers to common questions about HiredUp</p>
+              
+              <div class="faq-container">
+                <div class="faq-item">
+                  <button class="faq-question-btn">How is the AI Match Score calculated?</button>
+                  <div class="faq-answer-panel">
+                    <p>The Match Score utilizes an NLP comparison algorithm to score alignment between your profile's listed skills/education parameters and the skills and requirements requested in the role description.</p>
+                  </div>
+                </div>
+                
+                <div class="faq-item" style="margin-top: 10px;">
+                  <button class="faq-question-btn">How do I negotiate my compensation?</button>
+                  <div class="faq-answer-panel">
+                    <p>Open the "Negotiation Bot" tab. Input the proposed numbers, location, and role. The calculator will cross-reference regional data averages and generate templates tailored to politely push for a better package.</p>
+                  </div>
+                </div>
+
+                <div class="faq-item" style="margin-top: 10px;">
+                  <button class="faq-question-btn">Are company chat responses instant?</button>
+                  <div class="faq-answer-panel">
+                    <p>Hiring Managers usually respond within a business day. In this application, our smart Recruiter Bots simulate realistic dialog response times so you can test follow-ups, queries, and interview coordination flows.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== DETAILS DRAWER SIDE PANEL ==================== -->
+      <div id="page-details" class="details-page">
+        <header class="details-header">
+          <button class="back-btn" id="details-back-btn" aria-label="Close details">
+            <svg viewBox="0 0 24 24" width="20" height="20"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+          <span class="details-discipline-badge" id="details-category-badge">Engineering</span>
+          <button class="bookmark-btn" id="details-bookmark-btn" aria-label="Save Opportunity">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
+          </button>
+        </header>
+
+        <div class="details-tabs-row" id="details-panel-tabs">
+          <button class="details-tab-btn active" data-detail-tab="about">About role</button>
+          <button class="details-tab-btn" data-detail-tab="requirements">Requirements</button>
+          <button class="details-tab-btn" data-detail-tab="company">Company info</button>
+          <button class="details-tab-btn" data-detail-tab="tips">Interview tips</button>
+        </div>
+
+        <div class="details-scrollable-content" id="details-view-body" style="padding-top: 12px;">
+          <!-- Details Hero always visible -->
+          <div class="details-hero">
+            <div class="details-company-logo" id="details-logo">S</div>
+            <h1 class="details-role-title" id="details-role">Software Engineering Intern</h1>
+            <div class="details-company-row">
+              <span class="details-company-name" id="details-company">Stripe</span>
+              <span class="dot-separator">&bull;</span>
+              <span class="details-company-size" id="details-size">5000+ employees</span>
+            </div>
+          </div>
+
+          <!-- Main Stats row always visible -->
+          <div class="details-stats-grid">
+            <div class="detail-stat-card">
+              <span class="dstat-label">AI Match Score</span>
+              <span class="dstat-val text-primary" id="details-match">96%</span>
+            </div>
+            <div class="detail-stat-card">
+              <span class="dstat-label">Compensation</span>
+              <span class="dstat-val text-accent" id="details-compensation">₹85,000/mo</span>
+            </div>
+          </div>
+
+          <!-- TAB CONTENT: ABOUT -->
+          <div class="details-tab-content-panel" id="dtab-about">
+            <div class="details-metadata-grid">
+              <div class="meta-cell">
+                <span class="m-label">Location</span>
+                <span class="m-val" id="details-location">Bengaluru, Karnataka</span>
+              </div>
+              <div class="meta-cell">
+                <span class="m-label">Deadline</span>
+                <span class="m-val" id="details-deadline">Jul 15, 2026</span>
+              </div>
+              <div class="meta-cell">
+                <span class="m-label">Role Type</span>
+                <span class="m-val" id="details-type">Internship</span>
+              </div>
+              <div class="meta-cell">
+                <span class="m-label">Work Style</span>
+                <span class="m-val" id="details-work-style">On-site</span>
+              </div>
+            </div>
+            <div class="details-info-section">
+              <h3 class="details-subtitle">About the Role</h3>
+              <p class="details-para" id="details-description">
+                Stripe is building the economic infrastructure for the internet. As a Software Engineering Intern, you will work on core API products...
+              </p>
+            </div>
+          </div>
+
+          <!-- TAB CONTENT: REQUIREMENTS -->
+          <div class="details-tab-content-panel" id="dtab-requirements" style="display: none;">
+            <div class="details-info-section">
+              <h3 class="details-subtitle">Requirements</h3>
+              <ul class="details-list" id="details-requirements">
+                <li>Currently pursuing a Bachelor's or Master's degree in Computer Science or related.</li>
+              </ul>
+            </div>
+            <div class="details-info-section margin-bottom-large">
+              <h3 class="details-subtitle">Required Skills & Technologies</h3>
+              <div class="skills-tags-container" id="details-skills-cloud">
+                <!-- Skill badges -->
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB CONTENT: COMPANY INFO -->
+          <div class="details-tab-content-panel" id="dtab-company" style="display: none;">
+            <div class="details-info-section">
+              <h3 class="details-subtitle" id="details-company-title">About the Company</h3>
+              <p class="details-para" id="details-company-desc">Figma is a design platform for teams who build products together...</p>
+            </div>
+            <div class="details-info-section">
+              <h3 class="details-subtitle">Key Details</h3>
+              <div class="details-metadata-grid">
+                <div class="meta-cell">
+                  <span class="m-label">Employees</span>
+                  <span class="m-val" id="details-company-size-val">1000-5000</span>
+                </div>
+                <div class="meta-cell">
+                  <span class="m-label">HQ Location</span>
+                  <span class="m-val" id="details-company-hq">San Francisco, USA</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB CONTENT: INTERVIEW TIPS -->
+          <div class="details-tab-content-panel" id="dtab-tips" style="display: none;">
+            <div class="details-info-section">
+              <h3 class="details-subtitle">Interview Process</h3>
+              <ul class="details-list" id="details-interview-process-list">
+                <li><strong>Stage 1:</strong> Online Assessment (Coding & Behavioral)</li>
+                <li><strong>Stage 2:</strong> Technical Video Screen (DSA & System Design basics)</li>
+                <li><strong>Stage 3:</strong> Panel Rounds (2 Technical, 1 Managerial/Values alignment)</li>
+              </ul>
+            </div>
+            <div class="details-info-section" style="background: var(--accent-teal-glow); padding: 14px; border-radius: var(--radius-md); border: 1px solid var(--accent-cyan);">
+              <h4 style="color: var(--accent-cyan); font-size: 13px; font-weight: 700;">💡 Preparation Tip</h4>
+              <p style="font-size: 12px; color: var(--text-main); margin-top: 4px; line-height: 1.4;">Focus on writing clean code, handling edge cases, and explaining your computational complexity logic aloud.</p>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Sticky Apply Action Bar -->
+        <div class="details-apply-bar">
+          <button class="btn btn-primary btn-block btn-lg" id="details-apply-btn">Apply Now</button>
+        </div>
+      </div>
+
+    </main> <!-- End of main content viewport -->
+
+    <!-- MOBILE BOTTOM NAVIGATION BAR (shown at <=768px) -->
+    <nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="Mobile Navigation">
+      <button type="button" class="mobile-nav-btn active" data-tab="home" aria-label="Home">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+        <span>Home</span>
+      </button>
+      <button type="button" class="mobile-nav-btn" data-tab="explore" aria-label="Explore">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 10.9c-.61 0-1.1.49-1.1 1.1s.49 1.1 1.1 1.1c.61 0 1.1-.49 1.1-1.1s-.49-1.1-1.1-1.1zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm2.19 12.19L6 18l3.81-8.19L18 6l-3.81 8.19z"/></svg>
+        <span>Explore</span>
+      </button>
+      <button type="button" class="mobile-nav-btn" data-tab="saved" aria-label="Saved">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
+        <span>Saved</span>
+      </button>
+      <button type="button" class="mobile-nav-btn" data-tab="profile" aria-label="Profile">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+        <span>Profile</span>
+      </button>
+      <button type="button" class="mobile-nav-btn" id="mobile-more-btn" aria-label="More">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        <span>More</span>
+      </button>
+    </nav>
+
+    <!-- MOBILE MORE MENU SHEET -->
+    <div class="mobile-more-backdrop" id="mobile-more-backdrop" style="display: none;">
+      <div class="mobile-more-sheet" id="mobile-more-sheet">
+        <div class="mobile-more-header">
+          <span>Menu</span>
+          <button type="button" id="mobile-more-close" class="modal-close-btn" aria-label="Close menu">&times;</button>
+        </div>
+        <div class="mobile-more-grid">
+          <button type="button" class="mobile-sheet-item" data-tab="profile">👤 My Profile</button>
+          <button type="button" class="mobile-sheet-item" data-tab="settings">⚙️ Settings</button>
+          <button type="button" class="mobile-sheet-item" data-tab="companies">🏢 Companies</button>
+          <button type="button" class="mobile-sheet-item" data-tab="messaging">💬 Messaging</button>
+          <button type="button" class="mobile-sheet-item" data-tab="prep">🎯 Interview Prep</button>
+          <button type="button" class="mobile-sheet-item" data-tab="analytics">📊 Analytics</button>
+          <button type="button" class="mobile-sheet-item" data-tab="negotiation">💰 Negotiation Bot</button>
+          <button type="button" class="mobile-sheet-item" data-tab="feedback">📩 Feedback & Support</button>
+        </div>
+        <button type="button" class="mobile-sheet-logout" id="mobile-logout-btn">🚪 Log Out</button>
+      </div>
+    </div>
+  </div> <!-- End of .app-layout -->
+
+  <!-- Multi-Step Job Application Modal -->
+  <div id="apply-modal" class="modal-backdrop" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="apply-modal-title">Apply to Stripe</h2>
+          <p id="apply-modal-subtitle">Software Engineering Intern</p>
+        </div>
+        <button id="apply-modal-close" class="modal-close-btn">&times;</button>
+      </div>
+      
+      <!-- Progress Bar -->
+      <div class="modal-progress-container">
+        <div class="modal-progress-bar" id="apply-modal-progress" style="width: 33.3%;"></div>
+        <div class="modal-steps-indicator">
+          <span class="modal-step-dot active" data-step="1">1</span>
+          <span class="modal-step-dot" data-step="2">2</span>
+          <span class="modal-step-dot" data-step="3">3</span>
+        </div>
+      </div>
+
+      <div class="modal-body" style="padding-top: 12px;">
+        <!-- Step 1: Resume Selection -->
+        <div class="modal-step-content" id="apply-step-1">
+          <h3>1. Confirm Your Resume</h3>
+          <p class="step-desc">Confirm the active resume file to submit for this application.</p>
+          <div class="modal-resume-display-card" id="modal-resume-box">
+            <!-- Rendered dynamically -->
+          </div>
+          <div style="margin-top: 14px; font-size: 12px;">
+            <span class="label-muted">Or upload a new one:</span>
+            <label class="btn btn-secondary btn-sm" style="display: inline-flex; margin-left: 10px; cursor: pointer;">
+              <input type="file" id="modal-resume-file-input" style="display:none;" accept=".pdf,.doc,.docx">
+              Browse Document
+            </label>
+          </div>
+        </div>
+
+        <!-- Step 2: Screening Questions -->
+        <div class="modal-step-content" id="apply-step-2" style="display: none;">
+          <h3>2. Screening Questions</h3>
+          <p class="step-desc">Please answer these qualifying questions requested by the company hiring team.</p>
+          <div class="screening-questions-list" id="modal-questions-container" style="display: flex; flex-direction: column; gap: 14px; margin-top: 12px;">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- Step 3: Cover Letter & Finish -->
+        <div class="modal-step-content" id="apply-step-3" style="display: none;">
+          <h3>3. Cover Letter (Optional)</h3>
+          <p class="step-desc">Add a short paragraph telling the hiring manager why you are standard fit for this team.</p>
+          <div class="feedback-input-group" style="margin-top: 12px;">
+            <label>Cover Letter Message</label>
+            <textarea id="modal-cover-letter-text" placeholder="Dear Sarah Chen, I am writing to express my strong interest in..." style="width: 100%; height: 120px; background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border); border-radius: var(--radius-md); padding: 12px; color: var(--text-main); font-family: inherit; font-size: 13px; resize: none; outline: none;"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer" style="display: flex; justify-content: space-between; border-top: 1px solid var(--glass-border); padding-top: 16px; margin-top: 20px;">
+        <button class="btn btn-secondary" id="apply-modal-prev-btn" style="display: none;">Back</button>
+        <button class="btn btn-primary" id="apply-modal-next-btn">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Company & Job Modal -->
+  <div id="add-company-modal" class="modal-backdrop" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2>Add New Company & Job</h2>
+          <p>Register a company and post a job opportunity instantly</p>
+        </div>
+        <button id="add-company-modal-close" class="modal-close-btn">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <form id="add-company-form" class="feedback-form">
+          <div class="feedback-input-group">
+            <label for="add-company-name">Company Name</label>
+            <input type="text" id="add-company-name" placeholder="e.g. Stripe, Figma" required>
+          </div>
+          
+          <div class="feedback-input-group">
+            <label for="add-company-role">Job Role</label>
+            <input type="text" id="add-company-role" placeholder="e.g. Frontend Engineer, Product Designer" required>
+          </div>
+
+          <div class="feedback-form-row">
+            <div class="feedback-input-group" style="flex: 1;">
+              <label for="add-company-location">Location</label>
+              <input type="text" id="add-company-location" placeholder="e.g. Bengaluru, Karnataka or Remote" required>
+            </div>
+            
+            <div class="feedback-input-group" style="flex: 1;">
+              <label for="add-company-salary">Salary / Compensation</label>
+              <input type="text" id="add-company-salary" placeholder="e.g. ₹85,000/mo or ₹450/hr" required>
+            </div>
+          </div>
+
+          <div class="feedback-form-row">
+            <div class="feedback-input-group" style="flex: 1;">
+              <label for="add-company-category">Category</label>
+              <select id="add-company-category">
+                <option value="Engineering">Engineering</option>
+                <option value="Design">Design</option>
+                <option value="Data">Data</option>
+                <option value="Marketing">Marketing</option>
+                <option value="Finance">Finance</option>
+              </select>
+            </div>
+            
+            <div class="feedback-input-group" style="flex: 1;">
+              <label for="add-company-type">Job Type</label>
+              <select id="add-company-type">
+                <option value="Internship">Internship</option>
+                <option value="Full-time">Full-time</option>
+                <option value="Part-time">Part-time</option>
+                <option value="Co-op">Co-op</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="feedback-input-group">
+            <label for="add-company-about">About/Description (Optional)</label>
+            <textarea id="add-company-about" placeholder="Describe the company culture and job details..." style="width: 100%; height: 90px; background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border); border-radius: var(--radius-md); padding: 12px; color: var(--text-main); font-family: inherit; font-size: 13px; resize: none; outline: none;"></textarea>
+          </div>
+          
+          <button type="submit" class="btn btn-primary" id="add-company-submit-btn" style="width: 100%; padding: 12px; font-weight: 700; margin-top: 10px;">Add Company & Post Job</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="app.js"></script>
+</body>
+</html>

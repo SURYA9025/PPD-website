@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+backend/node_modules/
+
+# Environment & local databases (do NOT commit secrets)
+.env
+backend/.env
+*.sqlite
+*.sqlite3
+*.db
+
+# Android / Gradle build outputs & local SDK path
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/capacitor-cordova-android-plugins/build/
+www/
+*.apk
+*.aab
+
+# Nested stale archive folder & OS artifacts
+job app/
+.DS_Store
+Thumbs.db
