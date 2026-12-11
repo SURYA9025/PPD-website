@@ -1,0 +1,38 @@
+name: PPD Website Automated Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  website-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Check Website Files
+        run: |
+          test -f index.html
+          test -f company-portal.html
+          test -f company-portal.css
+          test -f company-portal.js
+          echo "All website files found!"
+
+      - name: Validate HTML
+        run: |
+          grep -qi "<html" index.html
+          grep -qi "<body" index.html
+          echo "HTML validation passed!"
+
+      - name: Validate Company Portal
+        run: |
+          grep -qi "<html" company-portal.html
+          grep -qi "<body" company-portal.html
+          echo "Company portal validation passed!"
+
+      - name: Final Test Result
+        run: echo "PPD Website automated testing completed!"
