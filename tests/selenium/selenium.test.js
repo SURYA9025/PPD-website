@@ -48,6 +48,19 @@ describe('HiredUp Selenium Browser UI Test Suite (325+ cases)', () => {
     return ((await el.getAttribute('textContent')) || '').trim();
   }
 
+  async function setViewport(width, height) {
+    if (typeof driver.sendDevToolsCommand === 'function') {
+      await driver.sendDevToolsCommand('Emulation.setDeviceMetricsOverride', {
+        width,
+        height,
+        deviceScaleFactor: 1,
+        mobile: false
+      });
+    } else {
+      await driver.manage().window().setRect({ width, height });
+    }
+  }
+
   async function clearBrowserState() {
     await driver.get(`${baseUrl}/`);
     await driver.executeScript('localStorage.clear(); sessionStorage.clear();');
@@ -399,9 +412,10 @@ describe('HiredUp Selenium Browser UI Test Suite (325+ cases)', () => {
 
   for (let i = 1; i <= 19; i++) {
     test(`Sel-Mobile-Viewport-${i}: Mobile 390x844 displays topbar, drawer, bottom nav, and More sheet (#${i})`, async () => {
-      await driver.manage().window().setRect({ width: 390, height: 844 });
+      await setViewport(390, 844);
       const topbar = await driver.findElement(By.css('.mobile-topbar'));
       const bottomNav = await driver.findElement(By.id('mobile-bottom-nav'));
+      await driver.wait(async () => (await topbar.getCssValue('display')) === 'flex', 3000);
       assert.equal(await topbar.getCssValue('display'), 'flex');
       assert.equal(await bottomNav.getCssValue('display'), 'flex');
 
@@ -413,7 +427,7 @@ describe('HiredUp Selenium Browser UI Test Suite (325+ cases)', () => {
       assert.ok((await driver.findElement(By.id('mobile-more-backdrop')).getAttribute('class')).includes('open'));
       assert.ok(await driver.findElement(By.id('mobile-logout-btn')).isDisplayed());
       await safeClick(await driver.findElement(By.id('mobile-more-close')));
-      await driver.manage().window().setRect({ width: 1280, height: 960 });
+      await setViewport(1280, 960);
     });
   }
 
@@ -500,11 +514,11 @@ describe('HiredUp Selenium Browser UI Test Suite (325+ cases)', () => {
 
   for (let i = 1; i <= 24; i++) {
     test(`Sel-CP-Mobile-${i}: Company Portal responsive layout at 390x844 (#${i})`, async () => {
-      await driver.manage().window().setRect({ width: 390, height: 844 });
+      await setViewport(390, 844);
       await driver.get(`${cpBaseUrl}/company-portal.html`);
       const card = await driver.findElement(By.css('.login-card'));
       assert.equal(await card.isDisplayed(), true);
-      await driver.manage().window().setRect({ width: 1280, height: 960 });
+      await setViewport(1280, 960);
     });
   }
 });
