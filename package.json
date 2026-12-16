@@ -7,7 +7,11 @@
     "lib": "lib"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test tests/load/load.test.js tests/vulnerability/vulnerability.test.js",
+    "test:load": "node --test tests/load/load.test.js",
+    "test:vulnerability": "node --test tests/vulnerability/vulnerability.test.js",
+    "test:selenium": "node --test tests/selenium/selenium.test.js",
+    "test:appium": "node --test tests/appium/appium.test.js"
   },
   "keywords": [],
   "author": "",
@@ -17,5 +21,9 @@
     "@capacitor/android": "^8.4.0",
     "@capacitor/cli": "^8.4.0",
     "@capacitor/core": "^8.4.0"
+  },
+  "devDependencies": {
+    "selenium-webdriver": "^4.51.0",
+    "webdriverio": "^10.1.0"
   }
 }

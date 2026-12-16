@@ -1,0 +1,138 @@
+name: HiredUp Automated QA Suite (Load, Vulnerability, Selenium, Appium)
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  load-testing:
+    name: Load Testing (320+ cases)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci
+
+      - name: Run 320+ Load & Performance tests
+        run: npm run test:load
+
+  vulnerability-testing:
+    name: Vulnerability & Security Testing (325+ cases)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci
+
+      - name: Run 325+ Defensive Security & Vulnerability tests
+        run: npm run test:vulnerability
+
+      - name: Run npm dependency audit summary
+        working-directory: backend
+        run: npm audit --audit-level=critical || true
+
+  selenium-testing:
+    name: Selenium Web UI Testing (325+ cases)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install root & backend dependencies
+        run: |
+          npm ci
+          cd backend && npm ci
+
+      - name: Run 325+ Headless Chrome Selenium tests
+        run: npm run test:selenium
+
+  appium-testing:
+    name: Appium Android Mobile Testing (325+ cases)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies & sync Capacitor Android APK
+        run: |
+          npm ci
+          mkdir -p www
+          cp index.html app.js style.css company-portal.html company-portal.js company-portal.css hiredup_bg_dark.png hiredup_logo.png www/
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Locate built APK
+        id: apk
+        run: |
+          APK=$(find /tmp/hiredup-android-build android/app/build -name "app-debug.apk" 2>/dev/null | head -n 1)
+          test -n "$APK"
+          echo "Found APK at: $APK"
+          echo "apk_path=$APK" >> "$GITHUB_OUTPUT"
+
+      - name: Install Appium 2 & UiAutomator2 driver
+        run: |
+          npm install -g appium@2
+          appium driver install uiautomator2
+
+      - name: Run 325+ Appium tests on Android Emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          arch: x86_64
+          target: default
+          disable-animations: true
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: |
+            appium --allow-insecure=chromedriver_autodownload > appium.log 2>&1 &
+            APPIUM_PID=$!
+            for i in $(seq 1 30); do
+              if curl -s http://127.0.0.1:4723/status | grep -q "ready"; then
+                echo "Appium server ready"
+                break
+              fi
+              sleep 2
+            done
+            APK_PATH="${{ steps.apk.outputs.apk_path }}" npm run test:appium
+            TEST_STATUS=$?
+            kill $APPIUM_PID || true
+            exit $TEST_STATUS
